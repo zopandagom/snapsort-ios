@@ -215,12 +215,12 @@ class CheckTests(StoreScreenshotTestCase):
         (self.tmp / "ko").mkdir()
         (self.tmp / "ko" / ".gitkeep").touch()
 
-        self.assert_fails(self.check(self.tmp), "없음: ko/01-home.png")
+        self.assert_fails(self.check(self.tmp), f"없음: ko/{caption_stems()[0]}.png")
 
     def test_fails_on_missing_image(self):
         self.fill(self.tmp / "ko", caption_stems()[:5])
 
-        self.assert_fails(self.check(self.tmp), "없음: ko/06-cleanup.png")
+        self.assert_fails(self.check(self.tmp), f"없음: ko/{caption_stems()[5]}.png")
 
     def test_fails_on_extra_image(self):
         self.fill(self.tmp / "ko", caption_stems() + ["07-extra"])
