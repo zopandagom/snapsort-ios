@@ -19,30 +19,30 @@ import TripPlaceTesting
 /// 스토어 스크린샷 시나리오가 띄울 화면. 실행 인자 `-storeScreen <rawValue>` 로 고르고, 없거나 틀리면 보관함 홈이다.
 /// 순서가 스토어 스크린샷 순서다(`scripts/store-screenshots.sh` 의 화면 표와 같다).
 enum StoreScreen: String, CaseIterable {
-  /// 1. 보관함 홈(곧 만료 띠·카테고리 카드).
-  case home
-  /// 2. 기프티콘 목록(D-day).
-  case gifticons
-  /// 3. 기프티콘 상세(바코드·만료일·교환처). 목록의 미사용 섹션 장들을 넘기는 상세로, 첫 장이다.
-  case gifticonDetail
-  /// 4. 여행 폴더 상세(지도).
+  /// 1. 비슷한 사진 정리(정리 도우미 화면에 비슷한 사진 묶음만). 앱의 대표 기능이라 맨 앞이다.
+  case similarPhotos
+  /// 2. 여행 폴더 상세(지도). 두 번째로 내세우는 기능이다.
   case trip
-  /// 5. 검색("제주").
+  /// 3. 보관함 홈(곧 만료 띠·카테고리 카드).
+  case home
+  /// 4. 기프티콘 목록(D-day).
+  case gifticons
+  /// 5. 기프티콘 상세(바코드·만료일·교환처). 목록의 미사용 섹션 장들을 넘기는 상세로, 첫 장이다.
+  case gifticonDetail
+  /// 6. 검색("제주").
   case search
-  /// 6. 정리 도우미.
-  case cleanup
 
   static var current: StoreScreen {
     UserDefaults.standard.string(forKey: "storeScreen").flatMap(StoreScreen.init(rawValue:)) ?? .home
   }
 }
 
-/// 2·3·4·6번 화면을 여는 Example 스택의 경로. `LibraryView` 는 경로를 밖에 내놓지 않으므로 같은 Feature View 를 이 스택에 직접 올린다.
+/// 1·2·4·5번 화면을 여는 Example 스택의 경로. `LibraryView` 는 경로를 밖에 내놓지 않으므로 같은 Feature View 를 이 스택에 직접 올린다.
 enum StoreRoute: Hashable {
   case gifticons
   case gifticonDetail
   case trip
-  case cleanup
+  case similarPhotos
 
   /// 화면별 처음 경로. 홈·검색은 `LibraryView` 를 그대로 띄우므로 경로가 없다.
   static func initialPath(for screen: StoreScreen) -> [StoreRoute] {
@@ -51,7 +51,7 @@ enum StoreRoute: Hashable {
     case .gifticons: [.gifticons]
     case .gifticonDetail: [.gifticons, .gifticonDetail]
     case .trip: [.trip]
-    case .cleanup: [.cleanup]
+    case .similarPhotos: [.similarPhotos]
     }
   }
 }
@@ -70,6 +70,12 @@ enum StoreScreenshotClients {
       placesLocaleIdentifier: data.locale.identifier
     )
   }()
+
+  /// 1번(비슷한 사진) 화면의 저장소: 비슷한 사진 묶음과 최근 스크린샷만 있어 정리 화면에 비슷한 사진 섹션만 보인다
+  /// (지난·사용한 기프티콘 섹션이 앞에 오지 않는다). 이미지는 위 저장소와 같은 장이라 썸네일은 같은 보관함 대역에서 읽는다.
+  static let similarPhotoStore = PhotoStoreClientFake(
+    images: StoreScreenshotData.similarImages() + StoreScreenshotData.recentShots()
+  )
 
   static let photoLibrary = PhotoLibraryClientFake(
     currentState: .authorized,
@@ -92,7 +98,7 @@ enum StoreScreenshotClients {
 
 /// 스토어 시나리오 루트. 디버그 줄(`FakeRecordView`)·데모 버튼 없이 실제 앱과 같은 Feature View 와 Model 만 그린다.
 /// 모든 Model 에 고정 "지금"·달력·로캘을 넣는다(`StoreScreenshotData`).
-/// 한계: 2·3·4·6번은 홈에서 줌 전환으로 들어온 상태가 아니라 처음부터 그 화면이고, 스택에는 `StoreRoute` 행선지만 있어
+/// 한계: 1·2·4·5번은 홈에서 줌 전환으로 들어온 상태가 아니라 처음부터 그 화면이고, 스택에는 `StoreRoute` 행선지만 있어
 /// 그 화면 안의 칸·줄을 눌러도 아무 데도 가지 않는다(촬영용이라 다루지 않는다).
 struct StoreScreenshotRoot: View {
   private let screen = StoreScreen.current
@@ -146,6 +152,14 @@ struct StoreScreenshotRoot: View {
     calendar: { StoreScreenshotData.calendar },
     now: { StoreScreenshotData.now }
   )
+  /// 1번(비슷한 사진) 화면 전용. 다른 화면의 정리 도우미 카드는 위 `cleanupModel` 을 쓴다.
+  @State private var similarPhotosModel = CleanupModel(
+    photoLibrary: StoreScreenshotClients.photoLibrary,
+    photoStore: StoreScreenshotClients.similarPhotoStore,
+    findsSimilarPhotos: true,
+    calendar: { StoreScreenshotData.calendar },
+    now: { StoreScreenshotData.now }
+  )
   @State private var captureInboxModel = CaptureInboxModel(
     photoLibrary: StoreScreenshotClients.photoLibrary,
     photoStore: StoreScreenshotClients.photoStore,
@@ -177,7 +191,7 @@ struct StoreScreenshotRoot: View {
       // 검색 필드를 누르지 않아도 검색어가 있으면 검색 결과가 보인다(`LibraryView` 의 검색 필드 글자는 이 값에 묶여 있다).
       self.library
         .task { self.searchModel.queryChanged("제주") }
-    case .gifticons, .gifticonDetail, .trip, .cleanup:
+    case .gifticons, .gifticonDetail, .trip, .similarPhotos:
       NavigationStack(path: self.$path) {
         Color.clear
           .navigationTitle("간직함")
@@ -226,8 +240,8 @@ struct StoreScreenshotRoot: View {
         categoryModel: self.categoryModel,
         trip: StoreScreenshotData.tripValues[StoreScreenshotData.shownTripIndex]
       )
-    case .cleanup:
-      CleanupView(model: self.cleanupModel, categoryModel: self.categoryModel)
+    case .similarPhotos:
+      CleanupView(model: self.similarPhotosModel, categoryModel: self.categoryModel)
     }
   }
 }

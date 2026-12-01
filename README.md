@@ -14,8 +14,8 @@
 
 | | | |
 |:---:|:---:|:---:|
-| <img src="fastlane/screenshots/ko/01-home.png" width="250" alt="보관함 홈: 카테고리별로 나뉜 보관함과 곧 만료되는 쿠폰 띠"> | <img src="fastlane/screenshots/ko/02-gifticons.png" width="250" alt="모바일 쿠폰 목록: 남은 날짜순"> | <img src="fastlane/screenshots/ko/03-gifticon-detail.png" width="250" alt="쿠폰 상세: 만료일·교환처와 바코드 크게 보기"> |
-| <img src="fastlane/screenshots/ko/04-trip.png" width="250" alt="여행 폴더 상세: 지도와 그 기간의 사진·캡처"> | <img src="fastlane/screenshots/ko/05-search.png" width="250" alt="검색: 사진 속 글자·브랜드·장소로 찾기"> | <img src="fastlane/screenshots/ko/06-cleanup.png" width="250" alt="정리 도우미: 지난 쿠폰·비슷한 사진·최근 스크린샷"> |
+| <img src="fastlane/screenshots/ko/01-similar-photos.png" width="250" alt="비슷한 사진 정리: 비슷하게 여러 장 찍은 사진 묶음과 확보 용량"> | <img src="fastlane/screenshots/ko/02-trip.png" width="250" alt="여행 폴더 상세: 지도와 그 기간의 사진·캡처"> | <img src="fastlane/screenshots/ko/03-home.png" width="250" alt="보관함 홈: 카테고리별로 나뉜 보관함과 곧 만료되는 쿠폰 띠"> |
+| <img src="fastlane/screenshots/ko/04-gifticons.png" width="250" alt="모바일 쿠폰 목록: 남은 날짜순"> | <img src="fastlane/screenshots/ko/05-gifticon-detail.png" width="250" alt="쿠폰 상세: 만료일·교환처와 바코드 크게 보기"> | <img src="fastlane/screenshots/ko/06-search.png" width="250" alt="검색: 사진 속 글자·브랜드·장소로 찾기"> |
 
 <sub>스크린샷은 Example 앱의 스토어 시나리오(코드로 그린 그림, 가상 브랜드, 지어낸 번호)로 찍었습니다. 실제 사진은 들어 있지 않습니다.</sub>
 

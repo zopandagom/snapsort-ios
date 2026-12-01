@@ -9,8 +9,8 @@
 #   화면별 연속 캡처는 build/store-screenshots/settle/<줄기>/ 에 남는다(실패 진단용).
 # - fastlane/screenshots/ko/ 는 마지막 단계에서 폴더째 바꿔치기한다: 어느 단계에서 실패해도 기존 세트나 새 세트 중 하나가 온전히 남는다.
 # - 중간 산출물은 build/store-screenshots/(raw 캡처·연속 캡처·비교 도구·합성 결과·빌드 로그·DerivedData). 다른 세션의 make build 와 겹치지 않게 따로 빌드한다.
-# - 같은 맥·같은 시뮬레이터 런타임이면 다시 돌려도 눈으로는 같은 결과다(실측 3회: 01·05·06 은 바이트 동일, 02·03 은 렌더 반올림으로
-#   색이 최대 1~2 달라 바이트가 다를 수 있고, 04-trip 은 Apple 지도 타일 로딩 차이로 다를 수 있다). 합성은 입력이 같으면 바이트가 같다.
+# - 같은 맥·같은 시뮬레이터 런타임이면 다시 돌려도 눈으로는 같은 결과다(실측 3회: 홈·검색은 바이트 동일, 쿠폰 목록·상세는 렌더 반올림으로
+#   색이 최대 1~2 달라 바이트가 다를 수 있고, 여행은 Apple 지도 타일 로딩 차이로 다를 수 있다. 비슷한 사진 장은 아직 반복 실측하지 않았다). 합성은 입력이 같으면 바이트가 같다.
 #   그래서 다시 찍은 뒤에는 바이트가 아니라 눈으로 같은지 비교한다.
 # 사용: scripts/store-screenshots.sh          촬영
 #       scripts/store-screenshots.sh --list   화면 표(<줄기>\t<화면 키>)만 출력 (테스트용)
@@ -20,12 +20,12 @@ set -euo pipefail
 # 줄기(파일 이름) → Example 의 -storeScreen 키, 안정 유지 초(같은 장이 이만큼 이어져야 받아들임), 시한 초.
 # store-captions.tsv 줄기와 같은 순서여야 한다. trip 은 지도 칸이 비어 있다가 타일이 오는 화면이라 유지를 길게 둔다.
 SCREENS=(
-  "01-home home 3 60"
-  "02-gifticons gifticons 3 60"
-  "03-gifticon-detail gifticonDetail 3 60"
-  "04-trip trip 6 90"
-  "05-search search 3 60"
-  "06-cleanup cleanup 3 60"
+  "01-similar-photos similarPhotos 3 60"
+  "02-trip trip 6 90"
+  "03-home home 3 60"
+  "04-gifticons gifticons 3 60"
+  "05-gifticon-detail gifticonDetail 3 60"
+  "06-search search 3 60"
 )
 
 # 화면 표(<줄기>\t<화면 키>). --list 와 캡션 대조가 함께 쓴다(자기 자신을 다시 부르지 않아 실행 위치와 무관하다).
