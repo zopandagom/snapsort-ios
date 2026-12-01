@@ -256,7 +256,8 @@ extension StoreScreenshotData {
     }
   }
 
-  /// 비슷한 사진 두 묶음: 풍경 3장(사흘 전, 2초 간격)·반려동물 4장(아흐레 전, 2초 간격). 이웃 거리 0.05.
+  /// 비슷한 사진 세 묶음(각 3장, 2초 간격): 반려동물(하루 전)·풍경(사흘 전)·음식(아흐레 전). 이웃 거리 0.05.
+  /// 정리 화면은 최근 묶음부터 보이므로 1번 스크린샷(비슷한 사진)에 반려동물·풍경 묶음이 먼저 보인다.
   struct SimilarGroup {
     let category: ImageCategory
     let count: Int
@@ -266,8 +267,9 @@ extension StoreScreenshotData {
   }
 
   static let similarGroups = [
-    SimilarGroup(category: .landscape, count: 3, daysAgo: 3, base: 0),
-    SimilarGroup(category: .pet, count: 4, daysAgo: 9, base: 3),
+    SimilarGroup(category: .pet, count: 3, daysAgo: 1, base: 0),
+    SimilarGroup(category: .landscape, count: 3, daysAgo: 3, base: 3),
+    SimilarGroup(category: .food, count: 3, daysAgo: 9, base: 6),
   ]
 
   static func similarID(_ group: Int, _ index: Int) -> ImageAsset.ID {
