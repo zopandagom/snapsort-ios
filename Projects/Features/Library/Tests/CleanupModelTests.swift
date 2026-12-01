@@ -67,6 +67,29 @@ struct CleanupModelTests {
     await cancelAndWait(appear)
   }
 
+  @Test("화면이 닫힌 동안(사진 상세) 고르거나 푼 것은 돌아와 같은 방문으로 다시 읽어도 남고, 사라진 후보만 선택에서 빠진다")
+  func detailSelectionPersistsAcrossReturn() async throws {
+    let photoStore = CleanupFixture.store()
+    let model = CleanupFixture.model(photoStore: photoStore)
+    let visit = UUID()
+    let first = await model.open(visit: visit)
+
+    // 상세로 가면 정리 화면의 `.task` 가 끝난다. 그 뒤 상세에서 고르고 푼다.
+    await cancelAndWait(first)
+    model.candidateToggled(id: "estimated")
+    model.candidateToggled(id: "used")
+    #expect(model.selectedIDs == ["expired", "estimated"])
+
+    try await photoStore.delete(ids: ["expired"])
+    // 같은 방문이라 `open` 은 이미 읽은 목록을 보고 바로 돌아온다. 다시 읽기가 끝나 지운 장이 빠질 때까지 기다린다.
+    let second = await model.open(visit: visit)
+    await waitUntil { model.content.candidateIDs?.contains("expired") == false }
+    #expect(model.visit == visit)
+    #expect(model.selectedIDs == ["estimated"])
+
+    await cancelAndWait(second)
+  }
+
   @Test("섹션 선택은 모두 골라져 있으면 모두 풀고, 아니면 모두 고른다")
   func togglesSection() async {
     let model = CleanupFixture.model(photoStore: CleanupFixture.store())

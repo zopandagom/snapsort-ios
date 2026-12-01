@@ -12,9 +12,12 @@ import SwiftUI
 /// 지금 장이 바뀌면 `CategoryModel.detailPageChanged` 로 창과 돌아올 위치를 옮긴다.
 /// 연 곳의 칸·줄·칩 썸네일에서 커지며 열리고 그 썸네일로 줄어들며 닫히는 시스템 줌 전환이라(`photoZoomDestination`), 아래로 끌어 닫기도 시스템이 한다.
 /// 닫히면(`.task` 취소) 두 Model 이 이미지와 캡처 행동 상태를 놓는다.
+/// 정리 화면 후보 줄에서 열었으면(`cleanupModel` 이 있음) 오른쪽 위 체크로 지금 장을 삭제에 넣거나 뺀다(`CleanupDetailCheckButton`).
 public struct PhotoDetailView: View {
   let model: CategoryModel
   let captureModel: CaptureActionsModel
+  /// 정리 화면 후보 줄에서 연 상세만 있다(`PhotoDetailRoute.selectsForCleanup`).
+  let cleanupModel: CleanupModel?
   let route: PhotoDetailRoute
 
   /// 페이저의 스크롤 위치. `.scrollPosition(id:)` 에만 잇고, 지금 장으로는 `committedIndex` 를 읽는다.
@@ -24,9 +27,15 @@ public struct PhotoDetailView: View {
   /// 페이저의 스크롤 단계. 멈춰 있을 때의 위치 변화(접근성 동작)는 바로 지금 장으로 정한다.
   @State private var scrollPhase: ScrollPhase = .idle
 
-  init(model: CategoryModel, captureModel: CaptureActionsModel, route: PhotoDetailRoute) {
+  init(
+    model: CategoryModel,
+    captureModel: CaptureActionsModel,
+    cleanupModel: CleanupModel? = nil,
+    route: PhotoDetailRoute
+  ) {
     self.model = model
     self.captureModel = captureModel
+    self.cleanupModel = cleanupModel
     self.route = route
     self._position = State(initialValue: route.index)
     self._committedIndex = State(initialValue: route.index)
@@ -72,6 +81,15 @@ public struct PhotoDetailView: View {
       .navigationTitle(self.title)
       .snapScreenBackground()
       .navigationBarTitleDisplayMode(.inline)
+      .toolbar {
+        if let cleanupModel = self.cleanupModel, let page = self.page {
+          ToolbarItem(placement: .topBarTrailing) {
+            // 장마다 새로 만들어, 넘겨서 선택 여부가 달라진 것에는 햅틱이 울리지 않게 한다.
+            CleanupDetailCheckButton(model: cleanupModel, id: page.asset.id, visit: self.route.origin?.visit)
+              .id(page.asset.id)
+          }
+        }
+      }
       // 연 곳의 지금 장 썸네일에서 커지며 열리고, 닫을 때(뒤로·아래로 끌기) 그 썸네일로 줄어든다. 넘기면 돌아갈 칸도 바뀐다.
       .photoZoomDestination(origin: self.route.origin, id: self.page?.asset.id)
       .task {
@@ -252,6 +270,36 @@ private struct PhotoPageView: View {
       Text("보관함에 없는 사진입니다")
     case .unavailable(.failed):
       Text("사진을 불러오지 못했습니다")
+    }
+  }
+}
+
+/// 정리 화면에서 연 상세의 지금 장 체크: 목록 줄의 체크 원과 같은 모양·같은 이벤트(`CleanupModel.candidateToggled(id:)`)다.
+/// 그 방문의 지금 후보일 때만 보인다: 상세에 있는 동안 삭제 결과로 후보에서 빠졌거나 다른 방문에서 연 상세면 보이지 않는다.
+private struct CleanupDetailCheckButton: View {
+  let model: CleanupModel
+  let id: ImageAsset.ID
+  let visit: UUID?
+
+  private var isCandidate: Bool {
+    guard let visit = self.visit, self.model.visit == visit, case let .loaded(sections) = self.model.content else {
+      return false
+    }
+    return sections.candidateIDs.contains(self.id)
+  }
+
+  var body: some View {
+    if self.isCandidate {
+      let isSelected = self.model.selectedIDs.contains(self.id)
+      Button {
+        self.model.candidateToggled(id: self.id)
+      } label: {
+        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+          .foregroundStyle(isSelected ? AnyShapeStyle(SnapColor.accent) : AnyShapeStyle(.secondary))
+      }
+      .accessibilityLabel("삭제에 포함")
+      .accessibilityAddTraits(isSelected ? .isSelected : [])
+      .sensoryFeedback(.selection, trigger: isSelected)
     }
   }
 }

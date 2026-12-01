@@ -1,8 +1,8 @@
 import Core
 
 /// 체크 원 끌기 한 번 (docs/ARCHITECTURE.md §4 정리 도우미 선택). 시작 줄과 방향, 끌기 전 선택을 들고 범위식으로 선택을 셈한다.
-/// 시작 줄~지금 줄(화면 순서)에 방향을 주고, 범위 밖은 끌기 전 상태로 둔다. 고르는 끌기는 남길 장을 건너뛰고(시작 줄은 고른다),
-/// 푸는 끌기는 남길 장도 푼다(`bulkSelectableIDs` 와 같은 이유: 묶음을 통째로 지우는 실수를 막는다).
+/// 시작 줄~지금 줄(화면 순서)에 방향을 주고, 범위 밖은 끌기 전 상태로 둔다. 범위 안의 줄은 남길 장이어도 모두 그 방향이 된다
+/// (끌어서 지난 줄은 눈으로 보고 고른 것이라 "모두 선택"(`bulkSelectableIDs`)과 달리 남길 장을 빼지 않는다).
 struct CleanupDragSelection: Equatable {
   let startID: ImageAsset.ID
   /// 시작 줄이 골라져 있지 않았으면 true(고르는 끌기), 골라져 있었으면 false(푸는 끌기).
@@ -27,7 +27,6 @@ struct CleanupDragSelection: Equatable {
     var result = self.base
     for candidate in order[min(start, end) ... max(start, end)] {
       if self.selects {
-        guard !candidate.isKept || candidate.id == self.startID else { continue }
         result.insert(candidate.id)
       } else {
         result.remove(candidate.id)

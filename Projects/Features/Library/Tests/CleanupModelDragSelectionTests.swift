@@ -81,8 +81,8 @@ struct CleanupModelDragSelectionTests {
     await cancelAndWait(appear)
   }
 
-  @Test("고르는 끌기는 지나는 남길 장을 끌기 전 상태로 두고, 시작 줄이 남길 장이면 그 장은 고른다")
-  func selectingDragSkipsKeptPhotos() async {
+  @Test("고르는 끌기는 지나는 남길 장도 고른다")
+  func selectingDragSelectsKeptPhotos() async {
     let model = CleanupModelSimilarPhotoTests.model(photoStore: CleanupModelSimilarPhotoTests.store())
     let appear = await model.open()
     model.sectionSelectionToggled(.similarPhotos)
@@ -90,13 +90,10 @@ struct CleanupModelDragSelectionTests {
 
     model.dragSelectionBegan(id: "a1")
     model.dragSelectionMoved(to: "b2")
-    #expect(model.selectedIDs == ["expired", "used", "a1", "a3", "b1"])
-    model.dragSelectionEnded()
-
-    model.dragSelectionBegan(id: "a2")
-    #expect(model.selectedIDs.contains("a2"))
-    model.dragSelectionMoved(to: "b2")
-    #expect(model.selectedIDs == ["expired", "used", "a1", "a2", "a3", "b1"])
+    #expect(model.selectedIDs == ["expired", "used", "a1", "a2", "a3", "b1", "b2"])
+    // 범위 밖으로 되돌아온 줄은 끌기 전 상태(해제)로 돌아간다.
+    model.dragSelectionMoved(to: "a2")
+    #expect(model.selectedIDs == ["expired", "used", "a1", "a2"])
 
     await cancelAndWait(appear)
   }

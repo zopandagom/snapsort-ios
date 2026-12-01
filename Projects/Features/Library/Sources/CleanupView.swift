@@ -13,8 +13,7 @@ import SwiftUI
 /// (iOS 26 도구 막대는 글자만 있는 항목을 작은 원으로 줄여, 요약을 따로 두면 잘린다).
 /// 썸네일은 `CategoryModel` 의 칸을 빌린다(`thumbnailScreenAppeared(scope: .cleanup)`).
 /// 화면을 새로 열 때마다 새 방문 번호를 만들어, 지난 방문의 선택·안내가 보이지 않게 한다.
-/// 후보 줄의 사진 상세는 그 섹션(만료됨·사용함, 비슷한 사진은 묶음 하나) 안에서 넘긴다. 상세에서 돌아오면 마지막으로 본 후보 줄이 보이게
-/// 한 번 스크롤한다(`CategoryModel.detailReturn`, 방문 번호로 이 화면 것인지 가른다).
+/// 후보 줄의 사진 상세는 그 섹션 안에서 넘긴다. 돌아오면 마지막으로 본 후보 줄이 보이게 한 번 스크롤한다(`CategoryModel.detailReturn`, 방문 번호로 이 화면 것인지 가른다).
 public struct CleanupView: View {
   let model: CleanupModel
   let categoryModel: CategoryModel
@@ -246,9 +245,10 @@ extension CleanupView {
     return "\(count) · \(date.formatted(CleanupText.photoGroupTimeStyle(calendar: self.model.calendar)))"
   }
 
-  /// 상세는 누른 줄의 섹션(비슷한 사진은 묶음 하나) 안에서 넘긴다.
+  /// 상세는 누른 줄의 섹션(비슷한 사진은 묶음 하나) 안에서 넘기고, 오른쪽 위 체크로 지금 장을 고르거나 푼다(`selectsForCleanup`).
   private func route(pages: [PhotoPage], index: Int) -> PhotoDetailRoute {
-    PhotoDetailRoute(pages: pages, index: index, origin: PhotoDetailOrigin(visit: self.visit, section: 0))
+    let origin = PhotoDetailOrigin(visit: self.visit, section: 0)
+    return PhotoDetailRoute(pages: pages, index: index, origin: origin, selectsForCleanup: true)
   }
 
   private func row(_ candidate: CleanupCandidate, route: PhotoDetailRoute) -> some View {

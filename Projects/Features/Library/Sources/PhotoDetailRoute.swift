@@ -24,12 +24,15 @@ struct PhotoDetailRoute: Hashable {
   let index: Int
   /// 돌아올 위치를 받을 화면(`CategoryModel.detailReturn`). 한 장 상세(공개 init·Example)는 nil.
   let origin: PhotoDetailOrigin?
+  /// 정리 화면 후보 줄에서 연 상세면 true. 상세가 지금 장을 삭제에 넣을지 고르는 체크를 보인다(`CleanupModel`, 방문은 `origin`).
+  let selectsForCleanup: Bool
 
   /// 범위 밖 위치는 가장 가까운 장으로 맞춘다.
-  init(pages: [PhotoPage], index: Int, origin: PhotoDetailOrigin?) {
+  init(pages: [PhotoPage], index: Int, origin: PhotoDetailOrigin?, selectsForCleanup: Bool = false) {
     self.pages = pages
     self.index = min(max(index, 0), max(pages.count - 1, 0))
     self.origin = origin
+    self.selectsForCleanup = selectsForCleanup
   }
 
   /// 한 장짜리 상세. 돌아올 위치가 없다.
@@ -45,6 +48,7 @@ struct PhotoDetailRoute: Hashable {
       hasher.combine(self.pages[self.index])
     }
     hasher.combine(self.origin)
+    hasher.combine(self.selectsForCleanup)
   }
 }
 
