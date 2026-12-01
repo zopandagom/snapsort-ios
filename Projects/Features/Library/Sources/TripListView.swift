@@ -30,7 +30,7 @@ public struct TripListView: View {
     case .loading:
       SnapLoadingDots()
     case .failed:
-      StatusMessageView("여행을 불러오지 못했습니다", systemImage: "exclamationmark.triangle") {
+      StatusMessageView("여행을 불러오지 못했습니다", symbol: .warning) {
         self.model.retryButtonTapped()
       }
     case let .loaded(items) where items.isEmpty:
@@ -50,7 +50,7 @@ public struct TripListView: View {
     SnapList {
       if self.model.isLimited {
         Section {
-          Label(Self.limitedNotice, systemImage: "photo.badge.checkmark")
+          Label(Self.limitedNotice, snapSymbol: .photoLimited)
             .font(.snap(.subheadline))
         }
       }
@@ -81,7 +81,7 @@ struct TripFolderRow: View {
           CategoryThumbnailCell(model: self.categoryModel, asset: cover, category: .travel)
         } else {
           ThumbnailTile(
-            .placeholder(systemImage: ImageCategory.travel.systemImage),
+            .glyph(ImageCategory.travel.glyph),
             accessibilityLabel: Text("대표 사진 없음")
           )
         }

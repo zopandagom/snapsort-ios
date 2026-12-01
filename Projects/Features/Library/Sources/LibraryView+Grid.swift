@@ -108,9 +108,7 @@ extension LibraryView {
   private var cleanupCard: some View {
     NavigationLink(value: CleanupRoute.cleanup) {
       HStack(spacing: 12) {
-        Image(systemName: "sparkles")
-          .font(.snap(.title2))
-          .foregroundStyle(SnapColor.rose)
+        SnapSymbolIcon(.sparkles, size: 36, relativeTo: .title2)
         VStack(alignment: .leading, spacing: 2) {
           Text("정리 도우미")
             .font(.snap(.headline, weight: .bold))

@@ -47,7 +47,7 @@ public struct TripDetailView: View {
     case .loading:
       SnapLoadingDots()
     case .failed:
-      StatusMessageView("여행을 불러오지 못했습니다", systemImage: "exclamationmark.triangle") {
+      StatusMessageView("여행을 불러오지 못했습니다", symbol: .warning) {
         self.model.retryButtonTapped()
       }
     case .notFound:

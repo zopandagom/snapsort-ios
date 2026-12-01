@@ -252,7 +252,7 @@ public struct LibraryView: View {
 
   private var limitedAccessBanner: some View {
     HStack(spacing: 12) {
-      Label("선택한 사진만 분류합니다", systemImage: "photo.badge.checkmark")
+      Label("선택한 사진만 분류합니다", snapSymbol: .photoLimited)
         .font(.snap(.subheadline))
       Spacer()
       Button("사진 더 선택") {
@@ -311,7 +311,7 @@ extension LibraryView {
   /// 권한을 정하지 않았고 지금 예약할 만료 알림이 있을 때만 보인다 (docs/ARCHITECTURE.md §4 만료 알림).
   var expiryReminderSection: some View {
     HStack {
-      Label("기프티콘 만료일이 다가오면 알려 드려요", systemImage: "bell")
+      Label("기프티콘 만료일이 다가오면 알려 드려요", snapSymbol: .bell)
         .font(.snap(.subheadline))
       Spacer()
       Button("만료 알림 받기") {
@@ -327,7 +327,7 @@ extension LibraryView {
   /// 알림을 거부했고 지금 예약할 알림이 있을 때만 보인다 (docs/ARCHITECTURE.md §4 만료 알림).
   var notificationSettingsSection: some View {
     HStack {
-      Label("만료 알림이 꺼져 있어요", systemImage: "bell.slash")
+      Label("만료 알림이 꺼져 있어요", snapSymbol: .bellSlash)
         .font(.snap(.subheadline))
       Spacer()
       Button("설정에서 알림 켜기") {

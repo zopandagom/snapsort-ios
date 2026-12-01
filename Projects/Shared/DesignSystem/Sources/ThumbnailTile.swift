@@ -8,8 +8,10 @@ public struct ThumbnailTile: View {
     case loading
     /// 회전하지 않은 픽셀과 바르게 보이는 방향 (Core `AnalysisImage` 의 두 값).
     case image(CGImage, orientation: CGImagePropertyOrientation)
-    /// 중립 면에 심볼. 읽지 못한 이미지의 대체 표시다.
-    case placeholder(systemImage: String)
+    /// 중립 면에 클레이 아이콘. 읽지 못한 이미지의 대체 표시다.
+    case placeholder(SnapSymbol)
+    /// 카테고리 색 면에 카테고리 아이콘. 대표 사진이 없을 때의 대체 표시다.
+    case glyph(SnapGlyph)
   }
 
   private let content: Content
@@ -22,7 +24,7 @@ public struct ThumbnailTile: View {
 
   public var body: some View {
     Rectangle()
-      .fill(SnapColor.neutral)
+      .fill(self.background)
       .aspectRatio(1, contentMode: .fit)
       .overlay {
         switch self.content {
@@ -33,9 +35,10 @@ public struct ThumbnailTile: View {
           Image(decorative: cgImage, orientation: orientation)
             .resizable()
             .scaledToFill()
-        case let .placeholder(systemImage):
-          Image(systemName: systemImage)
-            .foregroundStyle(.secondary)
+        case let .placeholder(symbol):
+          Self.centered(SnapSymbolIcon(symbol))
+        case let .glyph(glyph):
+          Self.centered(SnapIcon(glyph))
         }
       }
       .clipped()
@@ -43,5 +46,23 @@ public struct ThumbnailTile: View {
       .contentShape([.interaction, .accessibility], Rectangle())
       .accessibilityElement()
       .accessibilityLabel(self.accessibilityLabel)
+  }
+
+  private var background: ColorToken {
+    if case let .glyph(glyph) = self.content {
+      glyph.palette.tile
+    } else {
+      SnapColor.neutral
+    }
+  }
+
+  /// 칸 한 변의 0.4 크기로 가운데에 둔다(대표 사진 모자이크의 아이콘 칸과 같은 비율).
+  private static func centered(_ icon: some View) -> some View {
+    GeometryReader { proxy in
+      let side = min(proxy.size.width, proxy.size.height) * 0.4
+      icon
+        .frame(width: side, height: side)
+        .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+    }
   }
 }

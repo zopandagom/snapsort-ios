@@ -76,7 +76,7 @@ public struct CaptureInboxView: View {
           }
         }
         Section {
-          StatusMessageView("스크린샷을 불러오지 못했습니다", systemImage: "exclamationmark.triangle") {
+          StatusMessageView("스크린샷을 불러오지 못했습니다", symbol: .warning) {
             self.model.retryButtonTapped()
           }
           .listRowBackground(Color.clear)
@@ -147,14 +147,14 @@ public struct CaptureInboxView: View {
         Button {
           Task { await self.model.keepTapped() }
         } label: {
-          Label("보관", systemImage: "tray.and.arrow.down")
+          Label("보관", snapSymbol: .keep)
             .frame(maxWidth: .infinity)
         }
         .disabled(self.model.keepingID != nil || self.model.isDeleting)
         Button(role: .destructive) {
           self.model.markForDeletionTapped()
         } label: {
-          Label("삭제 표시", systemImage: "trash")
+          Label("삭제 표시", snapSymbol: .trash)
             .frame(maxWidth: .infinity)
         }
         .disabled(self.model.keepingID != nil)
@@ -246,7 +246,7 @@ private struct CaptureInboxPhoto: View {
           .resizable()
           .scaledToFit()
         if image.isLocalFallback {
-          Label("iCloud 원본 대신 기기에 있는 작은 버전입니다", systemImage: "icloud")
+          Label("iCloud 원본 대신 기기에 있는 작은 버전입니다", snapSymbol: .icloud, size: 18, relativeTo: .footnote)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("iCloud 원본 대신 기기에 있는 작은 버전입니다"))
             .font(.snap(.footnote))
@@ -256,13 +256,13 @@ private struct CaptureInboxPhoto: View {
     case .unavailable(.inCloudOnly):
       StatusMessageView(
         "iCloud 에만 있는 사진입니다",
-        systemImage: "icloud.slash",
+        symbol: .icloudSlash,
         description: "사진 앱에서 내려받으면 볼 수 있습니다."
       )
     case .unavailable(.notFound):
-      StatusMessageView("보관함에 없는 사진입니다", systemImage: "photo.badge.exclamationmark")
+      StatusMessageView("보관함에 없는 사진입니다", symbol: .photoMissing)
     case .unavailable(.failed):
-      StatusMessageView("사진을 불러오지 못했습니다", systemImage: "exclamationmark.triangle")
+      StatusMessageView("사진을 불러오지 못했습니다", symbol: .warning)
     }
   }
 }

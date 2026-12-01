@@ -40,7 +40,7 @@ public struct OnboardingView: View {
       self.introduction
     case .denied:
       StatusScreen(
-        systemImage: "lock",
+        symbol: .lock,
         title: "사진 접근 권한이 필요해요",
         message: "설정 앱에서 사진 접근을 허용해 주세요. 일부 사진만 허용해도 돼요."
       ) {
@@ -54,7 +54,7 @@ public struct OnboardingView: View {
     case .restricted:
       // 사용자가 이 앱 설정에서 바꿀 수 없는 상태라 설정 버튼 없이 이유만 알린다.
       StatusScreen(
-        systemImage: "lock.slash",
+        symbol: .lock,
         title: "사진 접근이 제한되어 있어요",
         message: "스크린 타임이나 기기 관리 설정이 이 기기의 사진 접근을 막고 있어요. 이 설정은 앱에서 바꿀 수 없으니, 기기를 관리하는 분께 문의해 주세요."
       ) {
@@ -87,7 +87,7 @@ public struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 20) {
           ForEach(Array(Self.features.enumerated()), id: \.offset) { index, feature in
             FeatureRow(
-              systemImage: feature.systemImage,
+              icon: feature.icon,
               title: feature.title,
               message: feature.message,
               bounce: self.bouncedFeatureCount > index
@@ -118,22 +118,22 @@ public struct OnboardingView: View {
 
   /// 기능 세 줄. 실제 기능(카테고리 분류, 만료 알림·위젯, 정리 도우미)과 같게 적는다.
   private struct Feature {
-    let systemImage: String
+    let icon: FeatureIcon
     let title: String
     let message: String
   }
 
   private static let features: [Feature] = [
-    Feature(systemImage: "square.grid.2x2", title: "알아서 나눠요", message: "기프티콘·영수증·캡처·여행 사진을 자동으로"),
-    Feature(systemImage: "bell.badge", title: "만료 전에 알려요", message: "기프티콘 만료일을 알림과 위젯으로"),
-    Feature(systemImage: "sparkles", title: "깔끔하게 비워요", message: "비슷한 사진·지난 기프티콘 정리"),
+    Feature(icon: .glyph(.grid), title: "알아서 나눠요", message: "기프티콘·영수증·캡처·여행 사진을 자동으로"),
+    Feature(icon: .symbol(.bellBadge), title: "만료 전에 알려요", message: "기프티콘 만료일을 알림과 위젯으로"),
+    Feature(icon: .symbol(.sparkles), title: "깔끔하게 비워요", message: "비슷한 사진·지난 기프티콘 정리"),
   ]
 
   @ViewBuilder
   private var privacyNotice: some View {
     // 위치 좌표·주소 넘기기 예외까지 실제 데이터 흐름과 같게 적는다(ARCHITECTURE §4 위치·지도).
     FeatureRow(
-      systemImage: "lock.shield",
+      icon: .symbol(.lockShield),
       title: "사진과 사진 속 글자는 이 기기 안에서만 분석하고 밖으로 보내지 않아요.",
       message: "여행 장소 이름을 찾고 지도를 보여 주려고 여행지의 대략적인 위치 좌표와 언어·지역 설정만 "
         + "Apple 지도 서비스로 가고(지도를 움직이면 그 영역도), "
@@ -271,21 +271,34 @@ private struct IntroRise: ViewModifier {
   }
 }
 
+/// 기능 줄의 클레이 아이콘. 카테고리 분류는 카테고리 아이콘(격자), 나머지는 상태 아이콘이다.
+private enum FeatureIcon {
+  case glyph(SnapGlyph)
+  case symbol(SnapSymbol)
+}
+
 /// 아이콘 + 굵은 제목 + 설명 한 줄. VoiceOver 는 제목과 설명을 한 요소로 읽는다.
-/// `bounce` 가 참이 되면 아이콘이 한 번 튄다.
+/// `bounce` 가 참이 되면 아이콘이 한 번 튄다(커졌다 스프링으로 돌아옴. 동작 줄이기면 부르는 쪽이 참으로 만들지 않는다).
 private struct FeatureRow: View {
-  let systemImage: String
+  let icon: FeatureIcon
   let title: String
   let message: String
   var bounce = false
 
+  @ScaledMetric(relativeTo: .title3) private var iconSize: CGFloat = 34
+
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 14) {
-      Image(systemName: self.systemImage)
-        .font(.snap(.title3))
-        .foregroundStyle(.tint)
-        .symbolEffect(.bounce, value: self.bounce)
-        .frame(minWidth: 28)
+    HStack(alignment: .top, spacing: 14) {
+      self.iconView
+        .frame(width: self.iconSize, height: self.iconSize)
+        .keyframeAnimator(initialValue: CGFloat(1), trigger: self.bounce) { content, scale in
+          content.scaleEffect(scale)
+        } keyframes: { _ in
+          KeyframeTrack {
+            SpringKeyframe(1.25, duration: 0.18)
+            SpringKeyframe(1, duration: 0.4, spring: .bouncy)
+          }
+        }
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 4) {
         Text(self.title)
@@ -297,22 +310,32 @@ private struct FeatureRow: View {
     }
     .accessibilityElement(children: .combine)
   }
+
+  @ViewBuilder
+  private var iconView: some View {
+    switch self.icon {
+    case let .glyph(glyph):
+      SnapIcon(glyph)
+    case let .symbol(symbol):
+      SnapSymbolIcon(symbol)
+    }
+  }
 }
 
 /// 거부·제한 안내. 기본 크기에서는 세로 가운데에 두고, 큰 글씨로 넘치면 스크롤된다.
 private struct StatusScreen<Actions: View>: View {
-  let systemImage: String
+  let symbol: SnapSymbol
   let title: String
   let message: String
   @ViewBuilder let actions: Actions
 
+  @ScaledMetric(relativeTo: .largeTitle) private var iconSize: CGFloat = 88
+
   var body: some View {
     ScrollView {
       VStack(spacing: 16) {
-        Image(systemName: self.systemImage)
-          .font(.snap(.largeTitle))
-          .foregroundStyle(.secondary)
-          .accessibilityHidden(true)
+        SnapSymbolIcon(self.symbol)
+          .frame(width: self.iconSize, height: self.iconSize)
         Text(self.title)
           .font(.snap(.title2, weight: .extraBold))
           .accessibilityAddTraits(.isHeader)

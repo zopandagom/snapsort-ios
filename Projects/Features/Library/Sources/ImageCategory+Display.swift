@@ -20,7 +20,7 @@ extension ImageCategory {
     }
   }
 
-  /// 직접 그린 카테고리 아이콘 (DesignSystem `SnapGlyph`).
+  /// 카테고리 아이콘 (DesignSystem `SnapGlyph`: 컬러는 클레이 그림, 위젯 단색은 같은 모양의 벡터).
   var glyph: SnapGlyph {
     switch self {
     case .gifticon: .gift
@@ -38,7 +38,7 @@ extension ImageCategory {
     }
   }
 
-  /// SF Symbols 만 받는 곳(지도 `Marker`, 썸네일 칸의 대체 표시)에 쓰는 심볼.
+  /// SF Symbols 만 받는 곳(지도 `Marker`)에 쓰는 심볼.
   var systemImage: String {
     switch self {
     case .gifticon: "gift"

@@ -83,7 +83,7 @@ public struct CleanupView: View {
           }
         }
         Section {
-          StatusMessageView("정리 후보를 불러오지 못했습니다", systemImage: "exclamationmark.triangle") {
+          StatusMessageView("정리 후보를 불러오지 못했습니다", symbol: .warning) {
             self.model.retryButtonTapped()
           }
           .listRowBackground(Color.clear)
@@ -146,7 +146,7 @@ public struct CleanupView: View {
                 .foregroundStyle(.secondary)
             }
           } icon: {
-            Image(systemName: "tray.full")
+            SnapSymbolIcon(.trayFull, size: 28)
           }
         }
       }
@@ -259,9 +259,7 @@ extension CleanupView {
       Button {
         self.model.candidateToggled(id: candidate.id)
       } label: {
-        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-          .font(.snap(.title3))
-          .foregroundStyle(isSelected ? AnyShapeStyle(SnapColor.accent) : AnyShapeStyle(.secondary))
+        SnapCheckmark(isSelected: isSelected)
           .frame(minWidth: 44, minHeight: 44)
           .contentShape(.rect)
       }

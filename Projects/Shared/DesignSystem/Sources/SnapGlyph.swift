@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// 직접 그린 카테고리 아이콘 (디자인 시안의 32×32 SVG 를 그대로 옮긴 좌표). 이름은 그린 모양이고,
+/// 카테고리 아이콘. 컬러는 클레이 그림(`clayImage`, 에셋 이름 `clay_glyph_<rawValue>`), 단색(잠금 화면 위젯)은
+/// 직접 그린 벡터(디자인 시안의 32×32 SVG 를 그대로 옮긴 좌표 `layers`)로 그린다. 이름은 그린 모양이고,
 /// 어느 카테고리에 쓰는지는 화면 쪽(Feature)이 정한다(DesignSystem 은 Core 를 모른다).
-public enum SnapGlyph: CaseIterable, Sendable {
+public enum SnapGlyph: String, CaseIterable, Sendable {
   case gift
   case receipt
   case chatBubble
@@ -17,106 +18,39 @@ public enum SnapGlyph: CaseIterable, Sendable {
   case grid
 }
 
-/// 아이콘 한 벌의 색. 칸 바탕(`tile`), 선(`line`), 흰 면(`surface`), 보조 면(`soft`)과 그 선(`softLine`).
+/// 아이콘 칸의 색. 클레이 그림 뒤 칸 바탕(`tile`). 그림의 색은 클레이 에셋에 있고, 단색 벡터는 시스템 전경색으로 그린다.
 public struct GlyphPalette: Hashable, Sendable {
   public let tile: ColorToken
-  public let line: ColorToken
-  public let surface: ColorToken
-  public let soft: ColorToken
-  public let softLine: ColorToken
-
-  init(tile: ColorToken, line: ColorToken, surface: ColorToken, soft: ColorToken? = nil, softLine: ColorToken? = nil) {
-    self.tile = tile
-    self.line = line
-    self.surface = surface
-    self.soft = soft ?? surface
-    self.softLine = softLine ?? line
-  }
 }
 
 public extension SnapGlyph {
-  /// 시안의 라이트 값. 다크 값은 같은 색상에서 선은 밝게, 칸은 어둡게 옮긴 값이다.
+  /// 시안의 라이트 값. 다크 값은 같은 색상에서 칸을 어둡게 옮긴 값이다.
   var palette: GlyphPalette {
     switch self {
     case .gift:
-      GlyphPalette(
-        tile: ColorToken(light: 0xFFE1EA, dark: 0x4D232F),
-        line: ColorToken(light: 0xD9466F, dark: 0xE78CA6),
-        surface: ColorToken(light: 0xFFFFFF, dark: 0x48343B),
-        soft: ColorToken(light: 0xFFB3C6, dark: 0xBB8492)
-      )
+      GlyphPalette(tile: ColorToken(light: 0xFFE1EA, dark: 0x4D232F))
     case .receipt:
-      GlyphPalette(
-        tile: ColorToken(light: 0xFFE9D9, dark: 0x492A1D),
-        line: ColorToken(light: 0xC8612A, dark: 0xDD9D7B),
-        surface: ColorToken(light: 0xFFFFFF, dark: 0x473734)
-      )
+      GlyphPalette(tile: ColorToken(light: 0xFFE9D9, dark: 0x492A1D))
     case .chatBubble:
-      GlyphPalette(
-        tile: ColorToken(light: 0xECE6FF, dark: 0x35294D),
-        line: ColorToken(light: 0x7C5CE0, dark: 0xAE9AEC),
-        surface: ColorToken(light: 0xFFFFFF, dark: 0x3F3647)
-      )
+      GlyphPalette(tile: ColorToken(light: 0xECE6FF, dark: 0x35294D))
     case .shoppingBag:
-      GlyphPalette(
-        tile: ColorToken(light: 0xFBE3F3, dark: 0x422236),
-        line: ColorToken(light: 0xB0408A, dark: 0xCE89B6),
-        surface: ColorToken(light: 0xFFFFFF, dark: 0x44333E),
-        soft: ColorToken(light: 0xF5A3D6, dark: 0xB4799D)
-      )
+      GlyphPalette(tile: ColorToken(light: 0xFBE3F3, dark: 0x422236))
     case .mapPin:
-      GlyphPalette(
-        tile: ColorToken(light: 0xDDF5EE, dark: 0x213A35),
-        line: ColorToken(light: 0x2E9E83, dark: 0x7DC3B2),
-        surface: ColorToken(light: 0xFFFFFF, dark: 0x373D3D),
-        soft: ColorToken(light: 0x8EDDC6, dark: 0x6CA292)
-      )
+      GlyphPalette(tile: ColorToken(light: 0xDDF5EE, dark: 0x213A35))
     case .document:
-      GlyphPalette(
-        tile: ColorToken(light: 0xE2ECFF, dark: 0x29324A),
-        line: ColorToken(light: 0x4E7FD6, dark: 0x91B0E6),
-        surface: ColorToken(light: 0xFFFFFF, dark: 0x3A3A46)
-      )
+      GlyphPalette(tile: ColorToken(light: 0xE2ECFF, dark: 0x29324A))
     case .suitcase:
-      GlyphPalette(
-        tile: ColorToken(light: 0xDDF1FB, dark: 0x213442),
-        line: ColorToken(light: 0x2F86B8, dark: 0x7EB4D3),
-        surface: ColorToken(light: 0xFFFFFF, dark: 0x373A43),
-        soft: ColorToken(light: 0x9AD3F0, dark: 0x749BB0)
-      )
+      GlyphPalette(tile: ColorToken(light: 0xDDF1FB, dark: 0x213442))
     case .bowl:
-      GlyphPalette(
-        tile: ColorToken(light: 0xFFF3CC, dark: 0x443415),
-        line: ColorToken(light: 0xB5850B, dark: 0xD1B368),
-        surface: ColorToken(light: 0xFFFFFF, dark: 0x453A31)
-      )
+      GlyphPalette(tile: ColorToken(light: 0xFFF3CC, dark: 0x443415))
     case .person:
-      GlyphPalette(
-        tile: ColorToken(light: 0xFFE6DC, dark: 0x492A23),
-        line: ColorToken(light: 0xC9603E, dark: 0xDE9C87),
-        surface: ColorToken(light: 0xFFFFFF, dark: 0x473636)
-      )
+      GlyphPalette(tile: ColorToken(light: 0xFFE6DC, dark: 0x492A23))
     case .paw:
-      GlyphPalette(
-        tile: ColorToken(light: 0xF5E8DC, dark: 0x3B2B23),
-        line: ColorToken(light: 0x95653F, dark: 0xBDA088),
-        surface: ColorToken(light: 0xFFFFFF, dark: 0x423737)
-      )
+      GlyphPalette(tile: ColorToken(light: 0xF5E8DC, dark: 0x3B2B23))
     case .mountain:
-      GlyphPalette(
-        tile: ColorToken(light: 0xE5F2DD, dark: 0x293522),
-        line: ColorToken(light: 0x4F8A3C, dark: 0x92B686),
-        surface: ColorToken(light: 0xFFFFFF, dark: 0x3B3B36),
-        soft: ColorToken(light: 0xFFD66B, dark: 0xBB9D52),
-        softLine: ColorToken(light: 0xE0A800, dark: 0xD1A93A)
-      )
+      GlyphPalette(tile: ColorToken(light: 0xE5F2DD, dark: 0x293522))
     case .grid:
-      GlyphPalette(
-        tile: ColorToken(light: 0xECEBF3, dark: 0x312D35),
-        line: ColorToken(light: 0x6E6A86, dark: 0xA5A3B4),
-        surface: ColorToken(light: 0xFFFFFF, dark: 0x3E373E),
-        soft: ColorToken(light: 0xD6D3E6, dark: 0x9E9BA8)
-      )
+      GlyphPalette(tile: ColorToken(light: 0xECEBF3, dark: 0x312D35))
     }
   }
 }

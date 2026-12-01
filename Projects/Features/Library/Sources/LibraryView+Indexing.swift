@@ -27,7 +27,7 @@ extension LibraryView {
   var indexingSection: some View {
     if self.model.isIndexingStopped {
       HStack {
-        Label(self.stoppedText, systemImage: "exclamationmark.triangle")
+        Label(self.stoppedText, snapSymbol: .warning)
           .font(.snap(.subheadline))
         Spacer()
         Button("다시 시도") {
@@ -96,7 +96,7 @@ extension LibraryView {
       self.indexingCard {
         Label(
           "읽지 못한 \(progress.skippedCount + progress.skippedTextCount)장은 다음에 다시 시도합니다",
-          systemImage: "icloud.slash"
+          snapSymbol: .icloudSlash
         )
         .font(.snap(.subheadline))
       } footer: {
@@ -107,12 +107,10 @@ extension LibraryView {
 
   /// 분류 완료 축하 카드. 체크 원 뒤에서 반짝이(`SnapSparkleBurst`, 장식이라 VoiceOver 가 읽지 않고 동작 줄이기면 그리지 않는다)가 한 번 터진다.
   /// 끝낸 수는 1단계와 2단계를 더해 같은 사진을 두 번 셀 수 있어 숫자를 보이지 않는다. 미룬 수가 있을 수 있어 "모두"라고 하지 않는다.
-  /// 상태 아이콘이라 SF Symbol 을 쓴다. 동작 줄이기면 투명도로만 나타나고 접힌다.
+  /// 동작 줄이기면 투명도로만 나타나고 접힌다.
   private var celebrationCard: some View {
     HStack(spacing: 12) {
-      Image(systemName: "checkmark.circle.fill")
-        .font(.snap(.title2))
-        .foregroundStyle(SnapColor.accent)
+      SnapSymbolIcon(.done, size: 36, relativeTo: .title2)
         .background {
           SnapSparkleBurst()
         }
@@ -153,14 +151,14 @@ extension LibraryView {
         Button {
           self.model.continueInBackgroundTapped()
         } label: {
-          Label("홈으로 나가도 계속", systemImage: "house")
+          Label("홈으로 나가도 계속", snapSymbol: .house)
         }
         .buttonStyle(.snapSecondary)
         .font(.snap(.subheadline))
         .snapGlow()
         .padding(.top, 4)
       } else if continuable, self.model.showsContinuingInBackgroundNotice {
-        Label("홈으로 나가도 이어서 분류합니다", systemImage: "house")
+        Label("홈으로 나가도 이어서 분류합니다", snapSymbol: .house, size: 18, relativeTo: .footnote)
           .font(.snap(.footnote))
           .foregroundStyle(.secondary)
       }

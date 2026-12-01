@@ -48,7 +48,7 @@ private enum Copy {
   }
 }
 
-/// 선물 아이콘. 색을 쓰는 홈 화면(fullColor)에서만 시안 색이고, tinted·clear·잠금 화면에서는 단색이다.
+/// 선물 아이콘. 색을 쓰는 홈 화면(fullColor)에서만 클레이 그림이고, tinted·clear·잠금 화면에서는 같은 모양의 단색 벡터다.
 /// 그림은 고유 크기가 없어 Label 안에서 늘어나지 않게 크기를 정한다(큰 글씨를 따라 커진다).
 private struct GiftIcon: View {
   @Environment(\.widgetRenderingMode) private var renderingMode
