@@ -50,15 +50,6 @@ struct SnapColorTests {
     #expect(SnapColor.accent != SnapColor.rose)
   }
 
-  @Test("카테고리 아이콘의 선은 칸 바탕과 구분된다(그래픽 대비 2.5:1 이상, 라벨이 함께 보인다)")
-  func glyphLineStandsOutFromTile() {
-    for glyph in SnapGlyph.allCases {
-      let palette = glyph.palette
-      #expect(Self.contrast(palette.line.light, palette.tile.light) >= 2.5, "\(glyph) 라이트")
-      #expect(Self.contrast(palette.line.dark, palette.tile.dark) >= 2.5, "\(glyph) 다크")
-    }
-  }
-
   @Test("진행 막대 채움은 줄무늬를 얹어도 트랙과 구분된다(그래픽 대비 3:1 이상)", arguments: SnapProgressStyle.Tint.allCases)
   func progressFillStandsOutFromTrack(tint: SnapProgressStyle.Tint) {
     let opacity = SnapProgressStyle.stripeOpacity

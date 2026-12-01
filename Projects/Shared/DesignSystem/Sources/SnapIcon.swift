@@ -1,11 +1,12 @@
 import SwiftUI
 
-/// 카테고리 아이콘 그림. 주어진 칸에 맞춰 늘어나고(정사각형), 선 굵기도 함께 늘어난다. 장식이라 VoiceOver 에서 읽지 않는다.
+/// 카테고리 아이콘 그림. 주어진 칸에 맞춰 늘어난다(정사각형). 장식이라 VoiceOver 에서 읽지 않는다.
 public struct SnapIcon: View {
   public enum Style: Sendable {
-    /// 시안 색 (`SnapGlyph.palette`).
+    /// 클레이 그림 (`SnapGlyph.clayImage`).
     case color
-    /// 단색. 흰 면을 비우고 선은 현재 전경색, 보조 면은 `.secondary` 로 그린다. 잠금 화면 위젯처럼 색을 쓰지 않는 곳에 쓴다.
+    /// 단색 벡터. 흰 면을 비우고 선은 현재 전경색, 보조 면은 `.secondary` 로 그리며 선 굵기도 칸을 따라 늘어난다.
+    /// 잠금 화면 위젯처럼 색을 쓰지 않는 곳에 쓴다(클레이 그림은 시스템이 단색으로 바꾸면 덩어리로 보인다).
     case monochrome
   }
 
@@ -18,19 +19,32 @@ public struct SnapIcon: View {
   }
 
   public var body: some View {
-    Canvas { [glyph, style] context, size in
+    Group {
+      switch self.style {
+      case .color:
+        self.glyph.clayImage
+          .scaledToFit()
+      case .monochrome:
+        self.monochrome
+      }
+    }
+    .aspectRatio(1, contentMode: .fit)
+    .accessibilityHidden(true)
+  }
+
+  private var monochrome: some View {
+    Canvas { [glyph] context, size in
       let scale = min(size.width, size.height) / SnapGlyph.canvasSize
       context.translateBy(
         x: (size.width - SnapGlyph.canvasSize * scale) / 2,
         y: (size.height - SnapGlyph.canvasSize * scale) / 2
       )
       context.scaleBy(x: scale, y: scale)
-      let palette = glyph.palette
       for layer in glyph.layers {
-        if let role = layer.fill, let shading = Self.shading(role, palette: palette, style: style, isFill: true) {
+        if let role = layer.fill, let shading = Self.monochromeShading(role, isFill: true) {
           context.fill(layer.path, with: shading)
         }
-        if let role = layer.stroke, let shading = Self.shading(role, palette: palette, style: style, isFill: false) {
+        if let role = layer.stroke, let shading = Self.monochromeShading(role, isFill: false) {
           context.stroke(
             layer.path,
             with: shading,
@@ -39,35 +53,17 @@ public struct SnapIcon: View {
         }
       }
     }
-    .aspectRatio(1, contentMode: .fit)
-    .accessibilityHidden(true)
   }
 
-  private static func shading(
-    _ role: GlyphLayer.Role,
-    palette: GlyphPalette,
-    style: Style,
-    isFill: Bool
-  ) -> GraphicsContext.Shading? {
-    switch style {
-    case .color:
-      switch role {
-      case .surface: .style(palette.surface)
-      case .line: .style(palette.line)
-      case .soft: .style(palette.soft)
-      case .softLine: .style(palette.softLine)
+  private static func monochromeShading(_ role: GlyphLayer.Role, isFill: Bool) -> GraphicsContext.Shading? {
+    switch role {
+    case .surface: return nil
+    case .line, .softLine: return .style(.primary)
+    case .soft:
+      if isFill {
+        return .style(.secondary)
       }
-    case .monochrome:
-      switch role {
-      case .surface: nil
-      case .line, .softLine: .style(.primary)
-      case .soft:
-        if isFill {
-          .style(.secondary)
-        } else {
-          .style(.primary)
-        }
-      }
+      return .style(.primary)
     }
   }
 }

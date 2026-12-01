@@ -1,12 +1,12 @@
 import SwiftUI
 
 /// 분류 진행 그림(시안 Loading). 장식이라 VoiceOver 에서 읽지 않는다. 동작 줄이기면 한 장면에 멈춘다.
-/// 고정 크기로 그리고 좁은 폭에서는 줄인다. 사진은 쓰지 않고 색 도형과 카테고리 아이콘만 그린다.
+/// 고정 크기로 그리고 좁은 폭에서는 줄인다. 보관함 사진은 쓰지 않고 클레이 그림(사진 카드·카테고리 아이콘·문서)만 그린다.
 public struct SnapProgressArt: View {
   public enum Stage: Sendable {
     /// 1단계: 카드가 기프티콘·영수증·대화 칸으로 떨어지고 칸이 살짝 커진다.
     case sorting
-    /// 2단계: 문서 위로 스캔선이 오르내리고 별이 반짝인다.
+    /// 2단계: 문서 위로 스캔선이 오르내리고 반짝이가 깜빡인다.
     case reading
   }
 
@@ -90,13 +90,9 @@ private struct SortingArt: View {
 
   private func card(_ lane: Lane, cycle: Double) -> some View {
     let travel = SnapProgressArt.cardTravel.value(at: cycle)
-    return RoundedRectangle(cornerRadius: 8, style: .continuous)
-      .fill(lane.glyph.palette.line.opacity(0.45))
-      .overlay {
-        RoundedRectangle(cornerRadius: 8, style: .continuous)
-          .strokeBorder(SnapColor.card, lineWidth: 2.5)
-      }
-      .frame(width: 38, height: 48)
+    return SnapIllustration.photoCard.image
+      .scaledToFit()
+      .frame(width: 56, height: 56)
       .rotationEffect(.degrees(lane.rotation.value(at: cycle)))
       .opacity(SnapProgressArt.cardOpacity.value(at: cycle))
       .position(
@@ -112,7 +108,7 @@ public extension SnapProgressArt {
   /// 스캔선이 문서 위에서 아래로 내려갔다가 돌아온다.
   static let scanPeriod: TimeInterval = 1.8
   static let scanOffset = LoopTrack([0: 0, 0.5: 52, 1: 0])
-  /// 별이 작아졌다 커지며 반짝인다.
+  /// 반짝이가 작아졌다 커지며 깜빡인다.
   static let twinklePeriod: TimeInterval = 1.4
   static let twinkleScale = LoopTrack([0: 0.6, 0.5: 1, 1: 0.6])
   static let twinkleOpacity = LoopTrack([0: 0.4, 0.5: 1, 1: 0.4])
@@ -120,65 +116,32 @@ public extension SnapProgressArt {
 
 private struct ReadingArt: View {
   private static let size = CGSize(width: 120, height: 120)
-  /// 문서 안 글줄 폭(문서 안쪽 폭 대비).
-  private static let lineWidths: [CGFloat] = [1, 0.75, 1, 0.55]
 
   var body: some View {
     FittedArt(size: Self.size) {
       // 동작 줄이기면 스캔선이 문서 가운데쯤 온 장면에서 멈춘다.
       LoopingTimeline(stillTime: SnapProgressArt.scanPeriod * 0.25) { time in
         ZStack(alignment: .topLeading) {
-          self.document
-            .offset(x: 22, y: 10)
+          SnapIllustration.readingDocument.image
+            .scaledToFit()
+            .frame(width: 104, height: 104)
+            .offset(x: 4, y: 12)
           Capsule()
-            .fill(SnapColor.lilac.opacity(0.55))
-            .frame(width: 88, height: 6)
-            .offset(x: 16, y: 22 + SnapProgressArt.scanOffset.value(at: time / SnapProgressArt.scanPeriod))
-          self.star(cycle: time / SnapProgressArt.twinklePeriod)
-            .offset(x: Self.size.width - 26)
+            .fill(SnapColor.lilac.opacity(0.45))
+            .frame(width: 64, height: 6)
+            .offset(x: 24, y: 30 + SnapProgressArt.scanOffset.value(at: time / SnapProgressArt.scanPeriod))
+          self.sparkle(cycle: time / SnapProgressArt.twinklePeriod)
+            .offset(x: Self.size.width - 32)
         }
         .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
       }
     }
   }
 
-  private var document: some View {
-    VStack(alignment: .leading, spacing: 9) {
-      ForEach(Self.lineWidths.indices, id: \.self) { index in
-        Capsule()
-          .fill(SnapColor.lilacSoft)
-          .frame(width: 52 * Self.lineWidths[index], height: 6)
-      }
-    }
-    .padding(.horizontal, 12)
-    .padding(.vertical, 18)
-    .frame(width: 76, height: 100, alignment: .topLeading)
-    .background(SnapColor.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-    .overlay {
-      RoundedRectangle(cornerRadius: 14, style: .continuous)
-        .strokeBorder(SnapColor.lilac, lineWidth: 2.5)
-    }
-  }
-
-  /// 시안의 네 갈래 별(32 칸 기준)을 26pt 로 그린다.
-  private func star(cycle: Double) -> some View {
-    Canvas { context, size in
-      let scale = size.width / 32
-      context.scaleBy(x: scale, y: scale)
-      var path = Path()
-      path.move(to: CGPoint(x: 16, y: 3))
-      path.addLine(to: CGPoint(x: 19, y: 11))
-      path.addLine(to: CGPoint(x: 27, y: 14))
-      path.addLine(to: CGPoint(x: 19, y: 17))
-      path.addLine(to: CGPoint(x: 16, y: 25))
-      path.addLine(to: CGPoint(x: 13, y: 17))
-      path.addLine(to: CGPoint(x: 5, y: 14))
-      path.addLine(to: CGPoint(x: 13, y: 11))
-      path.closeSubpath()
-      context.fill(path, with: .style(SnapColor.butter))
-    }
-    .frame(width: 26, height: 26)
-    .scaleEffect(SnapProgressArt.twinkleScale.value(at: cycle))
-    .opacity(SnapProgressArt.twinkleOpacity.value(at: cycle))
+  private func sparkle(cycle: Double) -> some View {
+    SnapSymbolIcon(.sparkles)
+      .frame(width: 32, height: 32)
+      .scaleEffect(SnapProgressArt.twinkleScale.value(at: cycle))
+      .opacity(SnapProgressArt.twinkleOpacity.value(at: cycle))
   }
 }
