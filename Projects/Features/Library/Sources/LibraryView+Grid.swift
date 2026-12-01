@@ -114,7 +114,7 @@ extension LibraryView {
         VStack(alignment: .leading, spacing: 2) {
           Text("정리 도우미")
             .font(.snap(.headline, weight: .bold))
-          Text("지난 기프티콘·비슷한 사진 정리")
+          Text("비슷한 사진·지난 기프티콘 정리")
             .font(.snap(.footnote))
             .foregroundStyle(SnapColor.accent)
         }

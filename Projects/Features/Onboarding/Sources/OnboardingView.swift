@@ -126,7 +126,7 @@ public struct OnboardingView: View {
   private static let features: [Feature] = [
     Feature(systemImage: "square.grid.2x2", title: "알아서 나눠요", message: "기프티콘·영수증·캡처·여행 사진을 자동으로"),
     Feature(systemImage: "bell.badge", title: "만료 전에 알려요", message: "기프티콘 만료일을 알림과 위젯으로"),
-    Feature(systemImage: "sparkles", title: "깔끔하게 비워요", message: "지난 기프티콘·비슷한 사진 정리"),
+    Feature(systemImage: "sparkles", title: "깔끔하게 비워요", message: "비슷한 사진·지난 기프티콘 정리"),
   ]
 
   @ViewBuilder
