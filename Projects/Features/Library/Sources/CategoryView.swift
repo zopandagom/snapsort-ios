@@ -43,7 +43,7 @@ public struct CategoryView: View {
                 }
               }
             } label: {
-              Label("묶기", systemImage: "rectangle.3.group")
+              Label("묶기", toolbarIcon: .group)
                 // 루트 `snapTheme()` 의 본문 글자색을 물려받으면 유리 툴바 Menu 가 흰색으로 그린다.
                 .foregroundStyle(.tint)
             }
@@ -71,7 +71,7 @@ public struct CategoryView: View {
         // 묶기를 바꾸면 ScrollView 를 새로 만들어 맨 위부터 보인다.
         .id(self.grouping)
     case .failed:
-      StatusMessageView("사진을 불러오지 못했습니다", systemImage: "exclamationmark.triangle") {
+      StatusMessageView("사진을 불러오지 못했습니다", symbol: .warning) {
         self.model.retryButtonTapped()
       }
     }
@@ -253,7 +253,7 @@ struct CategoryThumbnailCell: View {
     case let .loaded(image):
       .image(image.cgImage, orientation: image.orientation)
     case let .unavailable(reason):
-      .placeholder(systemImage: reason.systemImage)
+      .placeholder(reason.symbol)
     }
   }
 
@@ -267,12 +267,12 @@ struct CategoryThumbnailCell: View {
 }
 
 extension ImageUnavailableReason {
-  /// 격자 칸의 대체 심볼.
-  var systemImage: String {
+  /// 격자 칸의 대체 아이콘.
+  var symbol: SnapSymbol {
     switch self {
-    case .inCloudOnly: "icloud.slash"
-    case .notFound: "photo.badge.exclamationmark"
-    case .failed: "exclamationmark.triangle"
+    case .inCloudOnly: .icloudSlash
+    case .notFound: .photoMissing
+    case .failed: .warning
     }
   }
 }

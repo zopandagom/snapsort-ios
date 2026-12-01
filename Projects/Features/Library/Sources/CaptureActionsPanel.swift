@@ -34,7 +34,7 @@ struct CaptureActionsPanel: View {
     .background(SnapColor.card)
     .overlay(alignment: .top) {
       if self.isShowingCopied {
-        Label("복사했습니다", systemImage: "doc.on.doc")
+        Label("복사했습니다", snapSymbol: .copied)
           .font(.snap(.subheadline))
           .padding(.horizontal, 12)
           .padding(.vertical, 8)
@@ -138,7 +138,7 @@ struct CaptureActionsPanel: View {
       Button {
         self.isShowingBarcode = true
       } label: {
-        Label("바코드 크게 보기", systemImage: "barcode.viewfinder")
+        Label("바코드 크게 보기", snapSymbol: .barcode)
       }
       .buttonStyle(.snapPrimary)
     case let .notFound(isLocalFallback):
@@ -152,7 +152,7 @@ struct CaptureActionsPanel: View {
       .font(.snap(.subheadline))
       .foregroundStyle(.secondary)
     case .failed:
-      Label("바코드를 읽지 못했습니다", systemImage: "exclamationmark.triangle")
+      Label("바코드를 읽지 못했습니다", snapSymbol: .warning)
         .font(.snap(.subheadline))
         .foregroundStyle(.secondary)
     case .imageUnavailable:
@@ -167,17 +167,17 @@ struct CaptureActionsPanel: View {
   @ViewBuilder
   private func captureSection(_ info: CaptureInfo) -> some View {
     ForEach(info.addresses, id: \.self) { address in
-      self.actionRow(address.text, systemImage: "map", buttonTitle: "지도에서 보기") {
+      self.actionRow(address.text, symbol: .map, buttonTitle: "지도에서 보기") {
         Task { await self.model.addressTapped(address) }
       }
     }
     ForEach(info.trackingNumbers, id: \.self) { number in
-      self.actionRow(number.text, systemImage: "shippingbox", buttonTitle: "복사") {
+      self.actionRow(number.text, symbol: .parcel, buttonTitle: "복사") {
         Task { await self.model.numberCopyTapped(number) }
       }
     }
     ForEach(info.accountNumbers, id: \.self) { number in
-      self.actionRow(number.text, systemImage: "banknote", buttonTitle: "복사") {
+      self.actionRow(number.text, symbol: .banknote, buttonTitle: "복사") {
         Task { await self.model.numberCopyTapped(number) }
       }
     }
@@ -185,12 +185,12 @@ struct CaptureActionsPanel: View {
 
   private func actionRow(
     _ text: String,
-    systemImage: String,
+    symbol: SnapSymbol,
     buttonTitle: String,
     action: @escaping () -> Void
   ) -> some View {
     HStack {
-      Label(text, systemImage: systemImage)
+      Label(text, snapSymbol: symbol)
         .font(.snap(.subheadline))
         .lineLimit(2)
       Spacer()

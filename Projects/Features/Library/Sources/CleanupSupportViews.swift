@@ -11,7 +11,7 @@ struct CleanupLimitedSection: View {
   var body: some View {
     Section {
       HStack {
-        Label("선택한 사진 안에서만 정리합니다", systemImage: "photo.badge.checkmark")
+        Label("선택한 사진 안에서만 정리합니다", snapSymbol: .photoLimited)
           .font(.snap(.subheadline))
         Spacer()
         Button("사진 더 선택", action: self.selectMore)

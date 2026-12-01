@@ -233,7 +233,7 @@ private struct PhotoPageView: View {
         ZoomableImageView(image: image, isCurrent: self.isCurrent)
         if image.isLocalFallback {
           // 확대 영역 밖(장 아래쪽)에 둔다.
-          Label("iCloud 원본 대신 기기에 있는 작은 버전입니다", systemImage: "icloud")
+          Label("iCloud 원본 대신 기기에 있는 작은 버전입니다", snapSymbol: .icloud, size: 18, relativeTo: .footnote)
             .font(.snap(.footnote))
             .foregroundStyle(.secondary)
             .padding(.horizontal)
@@ -242,14 +242,14 @@ private struct PhotoPageView: View {
     case .unavailable(.inCloudOnly):
       StatusMessageView(
         "iCloud 에만 있는 사진입니다",
-        systemImage: "icloud.slash",
+        symbol: .icloudSlash,
         description: "사진 앱에서 내려받으면 볼 수 있습니다."
       )
     case .unavailable(.notFound):
-      StatusMessageView("보관함에 없는 사진입니다", systemImage: "photo.badge.exclamationmark")
+      StatusMessageView("보관함에 없는 사진입니다", symbol: .photoMissing)
     case .unavailable(.failed):
       // 다시 시도는 두지 않는다. 창(지금 장 ± 1) 밖까지 갔다 오거나 닫고 다시 열면 다시 읽는다.
-      StatusMessageView("사진을 불러오지 못했습니다", systemImage: "exclamationmark.triangle")
+      StatusMessageView("사진을 불러오지 못했습니다", symbol: .warning)
     }
   }
 
@@ -294,10 +294,8 @@ private struct CleanupDetailCheckButton: View {
       Button {
         self.model.candidateToggled(id: self.id)
       } label: {
-        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-          .foregroundStyle(isSelected ? AnyShapeStyle(SnapColor.accent) : AnyShapeStyle(.secondary))
+        Label("삭제에 포함", toolbarIcon: isSelected ? .checkOn : .checkOff)
       }
-      .accessibilityLabel("삭제에 포함")
       .accessibilityAddTraits(isSelected ? .isSelected : [])
       .sensoryFeedback(.selection, trigger: isSelected)
     }

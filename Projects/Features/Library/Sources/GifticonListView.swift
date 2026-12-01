@@ -57,7 +57,7 @@ public struct GifticonListView: View {
             Text("월별").tag(GifticonSort.month)
           }
         } label: {
-          Label("정렬", systemImage: "arrow.up.arrow.down")
+          Label("정렬", toolbarIcon: .sort)
             // 루트 `snapTheme()` 의 본문 글자색을 물려받으면 유리 툴바 Menu 가 흰색으로 그린다.
             .foregroundStyle(.tint)
         }
@@ -126,7 +126,7 @@ public struct GifticonListView: View {
     case .loading:
       SnapLoadingDots()
     case .failed:
-      StatusMessageView("기프티콘을 불러오지 못했습니다", systemImage: "exclamationmark.triangle") {
+      StatusMessageView("기프티콘을 불러오지 못했습니다", symbol: .warning) {
         self.model.retryButtonTapped()
       }
     case let .loaded(items):

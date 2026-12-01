@@ -39,12 +39,12 @@ struct SearchResultsView: View {
     if self.model.loadState == .unavailable {
       StatusMessageView(
         "검색할 수 없습니다",
-        systemImage: "magnifyingglass",
+        symbol: .search,
         description: "분류 결과를 열지 못했습니다."
       )
     } else if self.model.loadState == .failed {
       // 검색어가 없어도 실패 화면이다. 안내만 보이면 입력해도 결과가 안 나오는 이유를 모른다.
-      StatusMessageView("검색을 준비하지 못했습니다", systemImage: "exclamationmark.triangle") {
+      StatusMessageView("검색을 준비하지 못했습니다", symbol: .warning) {
         self.model.retryButtonTapped()
       }
     } else if !self.model.hasQuery {
