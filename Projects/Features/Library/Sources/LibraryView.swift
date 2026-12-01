@@ -134,7 +134,12 @@ public struct LibraryView: View {
         TripDetailView(model: self.tripDetailModel, categoryModel: self.categoryModel, route: route)
       }
       .navigationDestination(for: PhotoDetailRoute.self) { route in
-        PhotoDetailView(model: self.categoryModel, captureModel: self.captureActionsModel, route: route)
+        PhotoDetailView(
+          model: self.categoryModel,
+          captureModel: self.captureActionsModel,
+          cleanupModel: route.selectsForCleanup ? self.cleanupModel : nil,
+          route: route
+        )
       }
       .navigationDestination(for: CleanupRoute.self) { route in
         switch route {

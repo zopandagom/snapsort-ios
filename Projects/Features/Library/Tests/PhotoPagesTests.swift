@@ -96,7 +96,7 @@ struct PhotoPagesTests {
     #expect(route.origin == nil)
   }
 
-  @Test("같은 스냅숏·위치·연 곳이면 같은 경로이고, 위치나 연 곳이 다르면 다르다")
+  @Test("같은 스냅숏·위치·연 곳·정리 선택이면 같은 경로이고, 하나라도 다르면 다르다")
   func routeEquality() {
     let pages = PhotoPages.pages(self.assets)
     let origin = PhotoDetailOrigin(visit: UUID(), section: 0)
@@ -114,6 +114,8 @@ struct PhotoPagesTests {
     ))
     #expect(route != PhotoDetailRoute(pages: pages, index: 1, origin: nil))
     #expect(route != PhotoDetailRoute(pages: Array(pages.prefix(2)), index: 1, origin: origin))
+    #expect(!route.selectsForCleanup)
+    #expect(route != PhotoDetailRoute(pages: pages, index: 1, origin: origin, selectsForCleanup: true))
   }
 
   @Test("이미지 방향은 같은 이름의 UIImage 방향으로 바뀐다")

@@ -11,6 +11,7 @@ import PhotoStoreInterface
 /// 저장소 변경·날짜 변경 신호는 LibraryView 가 `libraryStoreChanged()`·`dayChanged()` 로 넘긴다(Model 끼리 참조하지 않는다).
 /// 체크 원을 누른 채 끄는 범위 선택은 `dragSelectionBegan(id:)`·`dragSelectionMoved(to:)`·`dragSelectionEnded()` 로 받는다
 /// (손가락 위치를 줄로 바꾸는 일과 자동 스크롤은 View 가 한다).
+/// 후보 줄에서 연 사진 상세도 이 Model 로 지금 장을 고르거나 푼다(`candidateToggled(id:)`). 상세에 있는 동안 선택은 그대로 남는다.
 @MainActor
 @Observable
 public final class CleanupModel {
