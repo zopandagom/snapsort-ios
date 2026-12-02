@@ -1,0 +1,1 @@
+duplicate,storage,receipt,coupon,voucher,gift card,expiry,reminder,gallery,album,screenshot,travel

@@ -10,7 +10,7 @@
 
 자세한 내용은 [개인정보 처리방침](https://zopandagom.github.io/snapsort-ios/privacy/)에 있습니다.
 
-**[App Store 에서 무료로 받기](https://apps.apple.com/kr/app/id6829718440)** · iOS 26 이상, iPhone 전용, 한국어.
+**[App Store 에서 무료로 받기](https://apps.apple.com/kr/app/id6829718440)** · iOS 26 이상, iPhone 전용, 한국어·영어.
 
 | | | |
 |:---:|:---:|:---:|

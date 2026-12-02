@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kipsy Privacy Policy</title>
+<style>
+  /* 링크색 대비 4.5:1 이상: 밝은 모드 #a8406a(흰 바탕 5.8:1), 어두운 모드 #e98aa8(#1c1c1e 바탕 7.0:1). 한국어 페이지와 같다 */
+  :root { color-scheme: light dark; --accent: #a8406a; }
+  @media (prefers-color-scheme: dark) { :root { --accent: #e98aa8; } }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; line-height: 1.7; max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+  h2 { font-size: 1.15rem; margin-top: 2.25rem; }
+  .meta { color: GrayText; font-size: 0.9rem; }
+  .summary { border-left: 4px solid var(--accent); padding: 0.25rem 1rem; margin: 1.5rem 0; }
+  a { color: var(--accent); }
+  li { margin: 0.35rem 0; }
+</style>
+</head>
+<body>
+<p class="meta"><a href="../" hreflang="ko" lang="ko">한국어</a></p>
+<h1>Kipsy Privacy Policy</h1>
+<p class="meta">Effective date: November 2, 2026</p>
+
+<div class="summary">
+  <p><strong>Kipsy never sends your photos off your device, and text read from your photos never leaves your device except for an address you tap to open in the Maps app.</strong>
+  The developer runs no servers and receives or keeps none of your information, apart from statistics Apple aggregates anonymously when you turn on sharing in your device settings (section 6).
+  There are no accounts, ads, analytics tools, or tracking.</p>
+</div>
+
+<h2>1. Information processed only on your device</h2>
+<p>Kipsy (the "app") analyzes the images in the photo library you allow it to access, on your device, and sorts them into categories such as mobile coupons, receipts, captures, and trips.</p>
+<ul>
+  <li><strong>Photos and the text in them</strong>: Image classification, text recognition (OCR), barcode recognition, and finding similar photos are all done on your device with Apple frameworks. The language model that helps with sorting is only Apple's on-device model, which runs only on your device, and photos or text read from them are not sent to any external server (including Apple's Private Cloud Compute).</li>
+  <li><strong>Sorting results</strong>: Results such as categories, text read from images, mobile coupon expiry dates and where to redeem them, and receipt stores and amounts are stored only in the app's own storage.</li>
+  <li><strong>Notifications</strong>: The app asks for notification permission when you tap "Get Expiry Reminders" on the library screen. Mobile coupon expiry reminders are notifications scheduled on your device, and no information is sent off your device for them.</li>
+  <li><strong>Widgets</strong>: Home Screen and Lock Screen widgets show only information such as counts and days left (D-day). They do not show photos or text read from them.</li>
+</ul>
+
+<h2>2. Information that leaves your device (Apple system services)</h2>
+<p>Information is passed to Apple system services only in the cases below. Photos are never included, and the only text read from photos that is passed on is an address you tap to open in the Maps app (the third item below).</p>
+<ul>
+  <li><strong>Looking up trip place names</strong>: To name trip folders, only <strong>approximate coordinates rounded to about 1 km</strong> from the locations recorded in your photos, and the language to receive place names in (your device's language and region settings), are sent to Apple's map service (MapKit) to get place names. They are sent once per trip place, not once per photo. The same rounded coordinates and language are also all that is sent during background sorting, which the system runs while the app is in the background or closed. Place names received are stored only on your device.</li>
+  <li><strong>Showing trip maps</strong>: When you open a trip folder, the app requests map images from Apple's map service to draw the map. It first requests the area around the rounded center of the trip, and when you drag or zoom the map, it requests map images for that area. This is the same as browsing a map in the Maps app.</li>
+  <li><strong>Passing an address to the Maps app</strong>: An address read from a capture is passed to Apple's Maps app only when you tap it yourself. The app never sends addresses automatically or looks up their locations.</li>
+</ul>
+<p>When these requests are sent, Apple also receives your device's connection information (such as your IP address). These requests are handled by Apple and are subject to the <a href="https://www.apple.com/legal/privacy/">Apple Privacy Policy</a>. The app does not ask for location permission; coordinates are read from the location information recorded in the photos you allow it to access.</p>
+
+<h2>3. Copying</h2>
+<p>When you copy a number such as a tracking or account number, it is copied so that it can be pasted <strong>only on this device</strong>. It is not passed to other devices on the same Apple Account through Universal Clipboard. The app does not read the clipboard.</p>
+
+<h2>4. Backup and sync</h2>
+<p>The file that stores sorting results is <strong>excluded</strong> from iCloud backups and computer backups, and is not synced with iCloud. So sorting results, including text read from images, do not leave your device through backups. If you switch devices or restore from a backup, the app sorts your photo library again from the start.</p>
+
+<h2>5. Photo access and deletion</h2>
+<ul>
+  <li>The app asks for photo library access when you tap "Get Started" on the first screen. If you allow access to only some photos, it sorts only the photos you allowed. You can change this permission at any time in the Settings app.</li>
+  <li>Cleanup shows candidates for deletion (such as used or expired mobile coupons, and the rest of a group of similar photos except the one to keep) and selects some of them in advance. Photos are actually deleted only after you confirm your selection, tap delete, and allow it in the system confirmation dialog.</li>
+</ul>
+
+<h2>6. Information we do not collect</h2>
+<p>The app has no sign-up or login, and the developer has no servers. It uses no external SDKs such as ads, advertising identifiers (IDFA), or analytics and crash reporting tools, and it does not track you. The only information the developer receives is anonymous statistics and crash reports that Apple aggregates and provides when you turn on "Share With App Developers" in your device settings.</p>
+
+<h2>7. Retention and deletion</h2>
+<p>Sorting results stay only on your device and are deleted when you delete the app. Because the developer keeps no user information, there is no information for you to request access to or deletion of.</p>
+
+<h2>8. Children's privacy</h2>
+<p>The app does not collect any personal information, regardless of age.</p>
+
+<h2>9. Changes to this policy</h2>
+<p>If this policy changes, the new version is posted on this page with its effective date. You can see earlier versions in the <a href="https://github.com/zopandagom/snapsort-ios/commits/main/site/privacy">change history</a>.</p>
+
+<h2>10. This page</h2>
+<p>This privacy policy page is published with GitHub Pages. When you open this page from the app or a web browser, your browser connects to GitHub, and connection information (such as your IP address) is handled by GitHub under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>. The app sends no information when it opens this page, and the developer receives no access logs.</p>
+
+<h2>11. Contact</h2>
+<p>For privacy questions, please open a <a href="https://github.com/zopandagom/snapsort-ios/issues">GitHub issue</a>.</p>
+</body>
+</html>

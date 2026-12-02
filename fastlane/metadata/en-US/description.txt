@@ -1,0 +1,27 @@
+Kipsy finds photos you took several times in a row so you can clean them up in one go, and sorts the trips you've taken into folders on its own. It sorts the images in your photo library automatically on your device and reminds you before your mobile coupons expire.
+
+■ Clean up similar photos in one go
+Kipsy compares shots of the same scene on your device and gathers them into groups. In each group, the photo with the highest resolution (or the most recent one, if tied) is kept and the rest are selected for you, so you only need to check and delete them all at once. Tap a photo to view it large and change your choice, or drag your finger to select many photos at once, and see how much space you'll free up before you delete. Expired or used coupons and recent screenshots are cleaned up in the same Cleanup screen. Photos are deleted only when you allow it in the confirmation dialog, and they stay in "Recently Deleted" for 30 days.
+
+■ Trips sorted into folders automatically
+Using the location and date recorded in your photos, Kipsy finds trips to places outside your usual areas and puts each trip into its own folder. Each folder shows the place name, a map, and your trip photos in the order you took them, along with the receipts, maps, and document captures you saved during that time.
+
+■ A library that sorts itself
+Captures such as mobile coupons, receipts, shopping, chats, maps, and docs & notes, along with photos of trips, food, people, pets, and landscapes, are gathered by category. New photos you take or save are sorted as they come in.
+
+■ Mobile coupon expiry reminders
+Kipsy reads the expiry date and where to redeem from mobile coupon images, lists coupons by days left (D-day), and sends a reminder as the expiry date approaches. Mark a coupon as "Used" and it drops out of reminders. Coupons expiring soon are gathered at the top of your library, and Home Screen and Lock Screen widgets show how many are expiring soon and how many days are left.
+
+■ Act right from your captures
+Coupon barcodes are shown large with the screen brightness turned up. Tap an address read from a capture to open it in Maps, and copy tracking or account numbers so they can be pasted only on this device.
+
+■ Group receipts, shopping, chats, and maps
+Receipts are grouped by month and by store, with totals. Shopping captures can be grouped by store and brand, chat captures by app, and map captures by region.
+
+■ Search that finds text inside photos
+Search by text read from your photos, by store, brand, or region, by category name, or by trip place name.
+
+■ Your photos stay on your device
+Image classification, text recognition, and barcode recognition all happen on your device. On devices that support Apple Intelligence, an on-device language model helps with sorting and reading coupon details. Photos are never sent off your device, and text read from photos is never sent anywhere except an address you tap to open in Maps. To show trip place names and maps, Kipsy sends rounded, approximate coordinates of the locations recorded in your photos, along with your language and region settings, to Apple's map service, and when you move the map, it requests that area's map from Apple. There are no servers, accounts, ads, or analytics. See the privacy policy for details.
+
+Even if you allow access to only some photos, Kipsy sorts and cleans up within the photos you chose.
