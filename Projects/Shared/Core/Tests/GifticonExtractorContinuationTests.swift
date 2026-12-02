@@ -177,9 +177,14 @@ extension GifticonExtractorTests {
     #expect(self.expiryBelowStart("~ 2027.01.31 amazon") == nil)
   }
 
-  @Test("줄표 이웃 줄의 영문 날짜는 시각이 붙어도 이어진 기간이라 비운다")
-  func ignoresStartBeforeDashEnglishDateWithTime() {
-    #expect(self.expiryBelowStart("- Dec 31st, 2026 11:59 PM") == nil)
+  @Test("줄표 이웃 줄의 영문 날짜는 시각이 붙어도 이어진 기간의 끝이다")
+  func readsDashEnglishDateWithTimeBelowStart() {
+    #expect(self.expiryBelowStart("- Dec 31st, 2026 11:59 PM") == LocalDate(year: 2026, month: 12, day: 31))
+  }
+
+  @Test("줄표 이웃 줄의 영문 날짜 뒤에 다른 글이 있으면 글머리표 안내라 시작 날짜다")
+  func keepsStartBeforeDashEnglishDateWithNotice() {
+    #expect(self.expiryBelowStart("- Dec 31st, 2026 extension available") == LocalDate(year: 2026, month: 10, day: 18))
   }
 
   @Test(

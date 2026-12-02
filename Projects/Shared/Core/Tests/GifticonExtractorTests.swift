@@ -240,22 +240,38 @@ struct GifticonExtractorTests {
   }
 }
 
-// 영문 날짜·잇는 말로 이어진 기간. 끝을 읽지 못하면 기간 시작을 만료일로 쓰지 않는다.
+// 영문 날짜·잇는 말로 이어진 기간. 끝을 읽으면 끝 날짜, 읽지 못하면 기간 시작을 만료일로 쓰지 않는다.
 extension GifticonExtractorTests {
   @Test(
-    "아래 줄의 서수 붙은 영문 월 날짜도 이어진 기간이다",
-    arguments: ["~ Dec 31st, 2026", "~ December 1st, 2026", "- Dec 2nd, 2026"]
+    "아래 줄의 서수 붙은 영문 월 날짜는 이어진 기간의 끝이다",
+    arguments: [
+      ("~ Dec 31st, 2026", LocalDate(year: 2026, month: 12, day: 31)),
+      ("~ December 1st, 2026", LocalDate(year: 2026, month: 12, day: 1)),
+      ("- Dec 2nd, 2026", LocalDate(year: 2026, month: 12, day: 2)),
+    ]
   )
-  func ignoresStartBeforeOrdinalEnglishDate(_ below: String) {
-    #expect(extract([line("유효기간 2026.01.01", y: 0.5), line(below, y: 0.55)]).expiryDate == nil)
+  func readsOrdinalEnglishDateBelowStart(_ below: String, end: LocalDate?) {
+    #expect(extract([line("유효기간 2026.01.01", y: 0.5), line(below, y: 0.55)]).expiryDate == end)
   }
 
   @Test(
-    "아래 줄의 일-월 순·연-월 이름 순 영문 날짜도 이어진 기간이다",
+    "아래 줄의 일-월 순·연-월 이름 순 영문 날짜는 이어진 기간의 끝이다",
     arguments: ["~ 31 Dec 2026", "~ 31st December 2026", "~ 2026 Dec 31"]
   )
-  func ignoresStartBeforeDayMonthEnglishDate(_ below: String) {
-    #expect(extract([line("유효기간 2026.01.01", y: 0.5), line(below, y: 0.55)]).expiryDate == nil)
+  func readsDayMonthEnglishDateBelowStart(_ below: String) {
+    #expect(extract([line("유효기간 2026.01.01", y: 0.5), line(below, y: 0.55)]).expiryDate
+      == LocalDate(year: 2026, month: 12, day: 31))
+  }
+
+  @Test("아래 줄의 연도 없는 영문 월 날짜는 시작 날짜의 연도로 읽는다")
+  func readsYearlessEnglishDateBelowStart() {
+    #expect(extract([line("유효기간 2027.01.01", y: 0.5), line("~ Dec 31", y: 0.55)]).expiryDate
+      == LocalDate(year: 2027, month: 12, day: 31))
+  }
+
+  @Test("아래 줄의 영문 월과 연도만 있는 날짜는 읽지 못한 끝이라 비운다")
+  func ignoresStartBeforeEnglishMonthYear() {
+    #expect(extract([line("유효기간 2026.01.01", y: 0.5), line("~ Dec 2026", y: 0.55)]).expiryDate == nil)
   }
 
   @Test("물결표 뒤 날짜에 글이 붙어도 이어진 기간의 끝이다", arguments: ["~ 2027.01.31 자정", "~ 2027.01.31까지 사용 가능"])
@@ -302,9 +318,15 @@ extension GifticonExtractorTests {
       == LocalDate(year: 2026, month: 12, day: 31))
   }
 
+  @Test("영문 잇는 말 뒤 영문 월 날짜는 기간의 끝이다")
+  func readsEnglishDateAfterEnglishJoiner() {
+    #expect(extract([line("유효기간 2026.01.01 to Dec 31, 2026")]).expiryDate
+      == LocalDate(year: 2026, month: 12, day: 31))
+  }
+
   @Test("영문 잇는 말 뒤 끝을 읽지 못하면 비운다")
   func ignoresUnreadEndAfterEnglishJoiner() {
-    #expect(extract([line("유효기간 2026.01.01 to Dec 31, 2026")]).expiryDate == nil)
+    #expect(extract([line("유효기간 2026.01.01 to Dec 2026")]).expiryDate == nil)
   }
 
   @Test("영문 잇는 말로 끝난 줄은 다음 줄에서 끝을 찾는다")
@@ -317,7 +339,8 @@ extension GifticonExtractorTests {
   func readsBelowLineStartingWithEnglishJoiner() {
     #expect(extract([line("유효기간 2026.01.01", y: 0.5), line("to 2026.12.31", y: 0.55)]).expiryDate
       == LocalDate(year: 2026, month: 12, day: 31))
-    #expect(extract([line("유효기간 2026.01.01", y: 0.5), line("until Dec 31, 2026", y: 0.55)]).expiryDate == nil)
+    #expect(extract([line("유효기간 2026.01.01", y: 0.5), line("until Dec 31, 2026", y: 0.55)]).expiryDate
+      == LocalDate(year: 2026, month: 12, day: 31))
   }
 
   @Test("영문 단어 속 잇는 말은 기간이 아니다")

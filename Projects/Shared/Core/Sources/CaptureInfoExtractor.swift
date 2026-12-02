@@ -38,12 +38,18 @@ public struct CapturedText: Sendable, Hashable {
 /// 번호는 키워드(택배사·"송장", 은행·"계좌")가 있는 줄의 번호, 그 줄에 숫자 묶음(영문자와 붙은 "GS25" 같은 것은 빼고)이 없으면
 /// 바로 다음 줄이 번호로 시작할 때 그 번호를 쓴다.
 /// 키워드는 OCR 이 "운 송 장"처럼 띄워 읽어도 찾도록 공백을 무시하고 소문자로 대조한다.
+/// 미국 택배사(UPS·FedEx·USPS)·"tracking" 줄은 그 번호 형식(UPS "1Z…" 18자, 띄어 쓴 FedEx 12·15자리, USPS 20~22자리)도 찾는다
+/// (`englishTrackingNumbers`).
 /// 키워드는 `ClassificationRules` 키워드 표와 따로 둔다(`scripts/mask-samples.py` 는 그 표만 읽는다).
 /// 결과에 사진에서 읽은 텍스트가 들어 있으므로 로그에 남기지 않는다 (docs/CONVENTIONS.md §4).
 public enum CaptureInfoExtractor {
   /// 송장번호 키워드. 공백 없이 소문자로 적는다. 한 줄에 계좌 키워드와 함께 있으면 계좌로 본다("택배비 송금 신한은행").
   /// 단 함께 있는 계좌 키워드가 택배사 이름이기도 한 것(`trackingAccountKeywords`, "우체국택배")뿐이면 송장으로 본다.
   static let trackingKeywords = ["운송장", "송장", "택배", "등기번호", "대한통운", "한진", "로젠", "tracking"]
+  /// 미국 택배사 이름. 짧아서("ups" ⊂ "groups") 공백을 지우지 않고 영문·숫자 낱말 전체로 대조한다(`hasEnglishCarrier`).
+  static let englishCarrierKeywords: Set = ["ups", "fedex", "usps"]
+  /// 미국 택배사 번호로 보는 숫자 개수(FedEx 12·15자리, USPS 20~22자리). 띄어 쓴 묶음도 잇는다(`englishTrackingNumbers`).
+  static let englishTrackingDigitCounts: Set = [12, 15, 20, 21, 22]
   /// 계좌번호 키워드. 공백 없이 소문자로 적는다. "은행"·"뱅크"가 은행 이름 대부분("국민은행"·"카카오뱅크")을 덮는다.
   static let accountKeywords = ["계좌", "입금", "은행", "뱅크", "농협", "신협", "새마을금고", "우체국", "kb국민", "sc제일"]
   /// 택배사 이름이기도 한 계좌 키워드. 송장 키워드와 함께 있을 때 이것만 있으면 송장으로 본다.
@@ -56,6 +62,12 @@ public enum CaptureInfoExtractor {
 
   /// 하이픈으로 이어진 숫자 묶음. 공백으로 나뉜 숫자는 잇지 않는다(다른 숫자와 붙어 자릿수가 틀어진다).
   private static var numberPattern: Regex<Substring> { #/[0-9]+(?:-[0-9]+)*/# }
+  /// UPS 송장번호: "1Z" 뒤 영문·숫자 16자. 화면에 띄어 쓴 묶음("1Z 999 AA1 01 2345 6784")도 받는다. 앞뒤 경계는 `englishTrackingNumbers` 가 본다.
+  private static var upsPattern: Regex<Substring> { #/(?i)1z(?:[ \-]?[0-9a-z]){16}/# }
+  /// 미국 전화번호 모양(3·3·4자리 하이픈, 앞에 국가 번호 "1-" 가 붙은 수신자 부담 번호 "1-800-463-3339" 포함).
+  private static var usPhonePattern: Regex<Substring> { #/(?:1-)?[0-9]{3}-[0-9]{3}-[0-9]{4}/# }
+  /// 공백이나 하이픈 하나로 이어진 두 자리 이상 숫자 묶음("7489 1234 5678", "9400 1000 0000 0000 0000 00").
+  private static var spacedNumberPattern: Regex<Substring> { #/[0-9]{2,}(?:[ \-][0-9]{2,})*/# }
 
   public static func extract(from textLines: [RecognizedTextLine]) -> CaptureInfo {
     let texts = textLines.map(\.text)
@@ -64,7 +76,7 @@ public enum CaptureInfoExtractor {
     for (index, text) in texts.enumerated() {
       let normalized = Self.normalizedForKeywords(text)
       let accountKeywords = Set(Self.accountKeywords.filter { normalized.contains($0) })
-      let isTracking = Self.trackingKeywords.contains { normalized.contains($0) }
+      let isTracking = (Self.trackingKeywords.contains { normalized.contains($0) } || Self.hasEnglishCarrier(text))
         && accountKeywords.isSubset(of: Self.trackingAccountKeywords)
       guard isTracking || !accountKeywords.isEmpty else { continue }
       let found = Self.numbers(onKeywordLineAt: index, in: texts, isAccount: !isTracking)
@@ -101,11 +113,20 @@ public enum CaptureInfoExtractor {
   /// 영문자와 붙은 숫자는 이름의 일부("GS25 반값택배")라 다음 줄을 막지 않는다.
   /// 휴대폰 번호를 그대로 쓰는 계좌("평생계좌")는 계좌 줄에 은행 이름이 있을 때만 받는다. 다음 줄의 번호는 키워드 줄이나
   /// 그 줄 중 한 곳에 은행 이름이 있으면 받는다("입금 계좌" / "010-1234-5678 신한은행").
+  /// 미국 택배사·"tracking" 송장 줄이면(`isEnglishTrackingLine`) 그 줄과 다음 줄에서 미국 번호 형식(`englishTrackingNumbers`)도 찾고,
+  /// 한국 규칙이 찾은 번호 중 미국 전화번호 모양("415-555-1234", "1-800-463-3339", `usPhonePattern`)은 뺀다(0 으로 시작하지 않아 `isPhoneNumber` 가
+  /// 거르지 못한다).
+  /// UPS 번호는 "1" 로 시작해 다음 줄 규칙(숫자로 시작)에 그대로 걸린다.
   private static func numbers(onKeywordLineAt index: Int, in texts: [String], isAccount: Bool) -> [CapturedText] {
     let keywordLineHasBank = isAccount && Self.hasBankName(texts[index])
-    let onLine = Self.numbers(in: texts[index], acceptsMobileNumber: keywordLineHasBank).map {
-      CapturedText(text: $0, lineIndex: index)
+    let isEnglishTracking = !isAccount && Self.isEnglishTrackingLine(texts[index])
+    let lineNumbers = { (text: String, acceptsMobileNumber: Bool) in
+      guard isEnglishTracking else { return Self.numbers(in: text, acceptsMobileNumber: acceptsMobileNumber) }
+      return Self.englishTrackingNumbers(in: text)
+        + Self.numbers(in: text, acceptsMobileNumber: acceptsMobileNumber)
+        .filter { $0.wholeMatch(of: Self.usPhonePattern) == nil }
     }
+    let onLine = lineNumbers(texts[index], keywordLineHasBank).map { CapturedText(text: $0, lineIndex: index) }
     guard onLine.isEmpty,
           Self.numberGroups(in: texts[index]).isEmpty,
           texts.indices.contains(index + 1)
@@ -113,9 +134,55 @@ public enum CaptureInfoExtractor {
     let next = texts[index + 1]
     guard next.first?.isASCIIDigit == true else { return [] }
     let acceptsMobileNumber = keywordLineHasBank || (isAccount && Self.hasBankName(next))
-    return Self.numbers(in: next, acceptsMobileNumber: acceptsMobileNumber).map {
-      CapturedText(text: $0, lineIndex: index + 1)
+    return lineNumbers(next, acceptsMobileNumber).map { CapturedText(text: $0, lineIndex: index + 1) }
+  }
+
+  /// 영문·숫자 낱말 중에 미국 택배사 이름이 있는지("UPS Ground", "FedEx:"). "groups"·"cups" 의 "ups" 는 아니다.
+  /// 하이픈으로 이은 낱말("Pop-ups", "Pick-ups")도 한 낱말로 봐 택배사가 아니다.
+  static func hasEnglishCarrier(_ text: String) -> Bool {
+    text.lowercased().split { !($0.isASCIILetter || $0.isASCIIDigit || $0 == "-") }
+      .contains { Self.englishCarrierKeywords.contains(String($0)) }
+  }
+
+  /// 미국 번호 형식을 찾을 송장 줄: 미국 택배사 이름이나 "tracking" 이 있다.
+  private static func isEnglishTrackingLine(_ text: String) -> Bool {
+    self.hasEnglishCarrier(text) || self.normalizedForKeywords(text).contains("tracking")
+  }
+
+  /// 한 줄의 미국 송장번호: UPS "1Z…"(앞뒤에 영문·숫자가 붙지 않음)와, 띄어 쓰거나 하이픈으로 이은 숫자 묶음 중 숫자 개수가
+  /// FedEx·USPS 자릿수(`englishTrackingDigitCounts`)인 가장 긴 앞부분(`longestTrackingPrefix`). 숫자 묶음은 영문자와 붙지 않아야 하고, 한국
+  /// 규칙(`numbers(in:acceptsMobileNumber:)`)이
+  /// 이미 찾는 붙여 쓴 12자리도 여기서 찾을 수 있다(값이 같으면 `unique` 가 하나로 둔다).
+  /// 미국 전화번호("415-555-1234", 10자리)는 자릿수가 달라 걸리지 않는다.
+  static func englishTrackingNumbers(in text: String) -> [String] {
+    let isBoundary = { (range: Range<String.Index>) in
+      ![
+        range.lowerBound > text.startIndex ? text[text.index(before: range.lowerBound)] : nil,
+        range.upperBound < text.endIndex ? text[range.upperBound] : nil,
+      ].contains { $0?.isASCIILetter == true || $0?.isASCIIDigit == true }
     }
+    let ups = text.matches(of: self.upsPattern).map(\.range).filter(isBoundary)
+    let numbers = text.matches(of: self.spacedNumberPattern)
+      .filter { match in isBoundary(match.range) && !ups.contains { $0.overlaps(match.range) } }
+      .compactMap { self.longestTrackingPrefix(of: $0.output, in: text) }
+    return (ups + numbers).sorted { $0.lowerBound < $1.lowerBound }.map { String(text[$0]) }
+  }
+
+  /// 숫자 묶음 열에서 앞 묶음부터 이어 숫자 개수가 미국 송장 자릿수인 가장 긴 범위. 뒤에 다른 숫자("7489 1234 5678 12 items" 의 "12")가
+  /// 띄어 붙어도 번호를 찾는다. 맞는 자릿수가 없으면 nil.
+  private static func longestTrackingPrefix(of run: Substring, in text: String) -> Range<String.Index>? {
+    var digitCount = 0
+    var best: Range<String.Index>?
+    var index = run.startIndex
+    while index < run.endIndex {
+      let groupEnd = run[index...].firstIndex { !$0.isASCIIDigit } ?? run.endIndex
+      digitCount += run.distance(from: index, to: groupEnd)
+      if self.englishTrackingDigitCounts.contains(digitCount) {
+        best = run.startIndex ..< groupEnd
+      }
+      index = groupEnd < run.endIndex ? run.index(after: groupEnd) : groupEnd
+    }
+    return best
   }
 
   /// 줄에 은행 이름(계좌 키워드 중 "계좌"·"입금" 밖의 것)이 있는지.

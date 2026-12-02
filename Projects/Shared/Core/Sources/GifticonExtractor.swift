@@ -47,12 +47,19 @@ public enum GifticonExtractor {
   /// 3: 라벨 없는 교환처를 브랜드 목록·괄호 브랜드로 찾고(`GifticonExtractor+Place.swift`), 라벨 뒤 안내문과 다른 항목 값 줄은 비운다.
   ///   교환처 단서 판단(라벨 줄·라벨 없는 후보)과 모델 답 확인(라벨 낱말 답 거부)이 바뀌어 모델 보강 대상·받는 값도 바뀌지만,
   ///   이 버전으로 다시 추출한 행은 저장소가 보강 상태를 되돌려 다시 보강하므로 `modelFillVersion` 은 올리지 않는다.
-  public static let rulesVersion = 3
+  /// 4: 영어 라벨·영문 월 날짜·연도가 끝인 숫자 날짜(모호한 월·일은 지역 순서)·영어 안내문을 읽는다. 빗금 두 자리 연도는
+  ///   2000~2012년 해석을 빼고 두 해석이 다 그럴듯하면 비운다(3 의 한국식 "26/12/31" 이 빈다). `modelFillVersion` 은 그대로.
+  public static let rulesVersion = 4
 
   /// 만료일 라벨. 공백 없이 소문자로 적는다.
-  static let expiryLabels = ["유효기간", "유효기한", "사용기한", "사용기간", "만료일", "만료일자"]
-  /// 교환처 라벨. 공백 없이 소문자로 적는다.
-  static let redemptionPlaceLabels = ["교환처", "사용처", "교환매장", "사용매장"]
+  /// 영어 라벨은 끝 뒤가 글자면 라벨이 아니다(`text(after:in:)`). "Expires on" 은 "on" 이 날짜 앞 글로 남지 않게 따로 둔다.
+  static let expiryLabels = [
+    "유효기간", "유효기한", "사용기한", "사용기간", "만료일", "만료일자", "expirationdate", "expiration", "expirydate", "expiry",
+    "expireson", "expires", "expdate", "exp", "validuntil", "validthru", "validthrough", "goodthru", "goodthrough",
+    "useby",
+  ]
+  /// 교환처 라벨. 공백 없이 소문자로 적는다. "Valid at" 과 만료일 라벨 "Valid until" 은 "valid" 뒤 글자가 달라 섞이지 않는다.
+  static let redemptionPlaceLabels = ["교환처", "사용처", "교환매장", "사용매장", "redeemat", "redeemableat", "validat", "useat"]
   /// 기간의 두 날짜를 잇는 기호. 줄이 이 기호로 끝나면 기간이 다음 줄로 넘어간 것으로 본다.
   /// OCR 이 물결표를 전각·수학 기호·파형 대시나 줄표로 읽어도 맞도록 함께 둔다.
   static let rangeSeparators: Set<Character> = ["~", "～", "∼", "〜", "-", "–", "—"]
@@ -70,17 +77,21 @@ public enum GifticonExtractor {
   ///   - referenceDate: 이미지 생성 시각. 연도를 생략한 만료일("12월 31일")은 기간 안에 연도가 적힌 앞 날짜가 있으면 그 날짜,
   ///     앞 줄에서 시작한 기간이 있으면 그 시작일, 둘 다 없으면 이 날 이후 처음 오는 그 날짜로 본다.
   ///     기준이 모두 nil 이면 연도를 생략한 날짜는 쓰지 않는다.
-  ///   - calendar: `referenceDate` 의 날짜를 정하는 달력. 앱은 기기 달력을 넘긴다.
+  ///   - calendar: `referenceDate` 의 날짜를 정하는 달력. 앱은 기기 달력을 넘긴다. 달력의 지역 날짜 순서로 숫자만 적은 날짜의
+  ///     월·일 순서("03/04/2027" 은 미국 지역 3월 4일, 영국 지역 4월 3일)를 정한다(`DateMention.Order`).
   public static func extract(
     from textLines: [RecognizedTextLine],
     referenceDate: Date?,
     calendar: Calendar
   ) -> GifticonInfo {
     let reference = referenceDate.map { LocalDate($0, calendar: calendar) }
-    return GifticonInfo(
-      expiryDate: self.expiryDate(in: textLines, reference: reference),
-      redemptionPlace: self.redemptionPlace(in: textLines)
-    )
+    // 숫자만 적은 날짜의 월·일 순서는 달력 지역의 날짜 순서다(`DateMention.order`).
+    return DateMention.withOrder(of: calendar) {
+      GifticonInfo(
+        expiryDate: self.expiryDate(in: textLines, reference: reference),
+        redemptionPlace: self.redemptionPlace(in: textLines)
+      )
+    }
   }
 
   /// 만료일 라벨 줄을 OCR 순서로 보며(라벨 줄, 다음 줄로 넘어가면 값 줄) 만료일을 처음 찾은 날짜(`rangeEnd`).
@@ -239,7 +250,7 @@ public enum GifticonExtractor {
   ///   주문일, "2026.12.31 2026.10.07까지" 의 다른 기한). 비교는 연도 보정까지 마친 날짜로 한다.
   /// - 첫 날짜 앞에 글자가 있으면 다른 항목의 날짜("주문일 2026.10.01")이므로 쓰지 않는다. 라벨 뒤 텍스트에서는 라벨이 이미 빠져 있다.
   /// - 기간의 끝을 읽지 못하면(줄이 이어짐 기호·"부터"·잇는 말("to" 등)로 끝남, "~ 12.31"·"부터 12.31까지" 처럼 날짜로 읽지 못함,
-  ///   기호·잇는 말 뒤 영문 날짜("~ Dec 31, 2026"·"to Dec 31, 2026"), "부터" 뒤 날짜 아닌 글("부터 사용 가능"), 달력에 없는 날짜)
+  ///   기호·잇는 말 뒤 읽지 못하는 날짜 모양("~ Dec 2026"), "부터" 뒤 날짜 아닌 글("부터 사용 가능"), 달력에 없는 날짜)
   ///   시작 날짜를 쓰지 않는다.
   /// - 연도를 생략한 끝 날짜는 기간 안의 연도가 적힌 앞 날짜 이후, 없으면 `notBefore`·기준일 이후 처음 오는 그 날짜다
   ///   ("10월 1일 ~ 12월 31일" 의 시작일을 기준일 뒤로 보내지 않는다).
@@ -320,14 +331,19 @@ public enum GifticonExtractor {
 
   /// 줄 맨 앞(앞쪽 기호 "[", "■", "*" 와 공백은 건너뛴다)에 `label` 이 있으면 그 뒤의 원래 텍스트. 라벨 안의 공백은 무시한다.
   /// "제휴사(교환처) 사정에 따라…" 같은 안내문 속 라벨 단어는 라벨로 보지 않는다.
+  /// 영어 라벨은 라벨 안의 점도 건너뛰고("Exp. Date"), 끝 뒤가 글자면 라벨이 아니다("Experience"). 한국어 라벨은 값이 붙어도 라벨이다.
   static func text(after label: String, in text: String) -> Substring? {
     guard var index = text.firstIndex(where: { $0.isLetter || $0.isNumber }) else { return nil }
-    for expected in label {
-      while index < text.endIndex, text[index].isWhitespace {
+    let isEnglish = label.allSatisfy(\.isASCII)
+    for (offset, expected) in label.enumerated() {
+      while index < text.endIndex, text[index].isWhitespace || isEnglish && offset > 0 && text[index] == "." {
         index = text.index(after: index)
       }
       guard index < text.endIndex, text[index].lowercased() == String(expected) else { return nil }
       index = text.index(after: index)
+    }
+    if isEnglish, index < text.endIndex, text[index].isLetter {
+      return nil
     }
     // 라벨 바로 뒤에 조사가 붙고 띄어 쓰면 안내문이다("유효기간이 지난 상품은", "교환처의 사정에 따라").
     // 띄어 쓰지 않았으면 OCR 이 공백을 빼먹은 값이다("사용처이마트").

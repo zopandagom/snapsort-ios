@@ -10,6 +10,14 @@ extension GifticonExtractor {
   static let noticeMarkers = ["에따라", "수있", "경우"]
   /// 안내문의 종결 어미. 띄어 쓴 여러 낱말이 이것으로 끝나면 안내문이다("변경될 수 있습니다", "매장에 문의하세요").
   static let noticeEndings = ["니다", "세요", "어요", "아요", "해요", "에요", "예요"]
+  /// 있으면 교환처가 아니라 영어 안내문으로 보는 낱말("Redeem at participating locations", "Valid at any store",
+  /// "Not valid at airports"). 결제 단계·시점 낱말("Redeem at checkout", "Valid at time of purchase", "Redeem online")도
+  /// 장소가 아니라 쓰는 때·방법이라 넣는다. 영문 낱말 단위로 대조한다(소문자). 임시 값이며 정확도 측정 작업에서 조정한다.
+  static let englishNoticeWords: Set<String> = [
+    "participating", "any", "all", "select", "selected", "except", "excluding", "excludes", "exclusions", "location",
+    "locations", "nationwide", "worldwide", "terms", "conditions", "subject", "not", "see", "may", "must", "please",
+    "checkout", "purchase", "time", "online", "register", "payment",
+  ]
 
   /// 교환처 라벨 줄 중 안내문이 아닌 것. 라벨 뒤가 안내문이면("교환처 사정에 따라 변경될 수 있습니다") 라벨로 보지 않는다.
   /// 값 부분(`beforeRemark`)으로 판단해, 값 뒤에 붙은 괄호 덧말("교환처 : 이마트 (매장 사정에 따라 상이할 수 있습니다)")은 라벨을 막지 않는다.
@@ -78,7 +86,8 @@ extension GifticonExtractor {
       && !self.otherItemWords.contains { compact.hasPrefix($0) } && !self.isNotice(value)
   }
 
-  /// 안내문인지: 띄어 쓴 여러 낱말이 종결 어미(`noticeEndings`, "…습니다", "…하세요")로 끝나거나 안내문 표현(`noticeMarkers`)이 있다.
+  /// 안내문인지: 띄어 쓴 여러 낱말이 종결 어미(`noticeEndings`, "…습니다", "…하세요")로 끝나거나 안내문 표현(`noticeMarkers`)이나
+  /// 영어 안내 낱말(`englishNoticeWords`)이 있다.
   /// 한 낱말은 문장 끝으로 보지 않고("커피에반하다", "가나다해요"), "다"·"요" 한 글자로 끝나는 가게 이름("카페 바다")도 문장이 아니다.
   /// 앞뒤 공백과 구분 기호(": 커피에반하다")는 떼고 본다.
   static func isNotice(_ text: some StringProtocol) -> Bool {
@@ -86,7 +95,9 @@ extension GifticonExtractor {
     let compact = self.compact(trimmed)
     let body = compact.trimmingCharacters(in: CharacterSet(charactersIn: ".!…)"))
     let isSentence = trimmed.contains(where: \.isWhitespace) && self.noticeEndings.contains { body.hasSuffix($0) }
+    let englishWords = trimmed.lowercased().split { !($0.isASCII && $0.isLetter) }
     return isSentence || self.noticeMarkers.contains { compact.contains($0) }
+      || englishWords.contains { self.englishNoticeWords.contains(String($0)) }
   }
 
   // MARK: - 라벨 없는 교환처

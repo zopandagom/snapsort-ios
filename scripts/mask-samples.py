@@ -5,9 +5,12 @@
 출력을 주지 않으면 입력 옆에 `<입력 이름>-masked.json` 으로 쓴다 (`ClassificationSamples-draft-*.json` 이면 .gitignore 에 걸린다).
 
 가리는 규칙: 공백과 분류 키워드(Core `ClassificationRules` 키워드 표)만 남기고 모든 글자를 `○` 로 바꾼다. 글자 수는 유지한다.
-한 줄 전체가 말풍선 시각(`chatTimestampPattern`, 예: "오후 3:12")인 줄은 대화 캡처 판정에 쓰이므로 그대로 남긴다.
+한 줄 전체가 말풍선 시각(`chatTimestampPattern`, 예: "오후 3:12". 영어 `englishChatTimestampPattern`, 예: "3:12 PM")인 줄은
+대화 캡처 판정에 쓰이므로 그대로 남긴다.
 한 줄 전체가 쿠폰 번호(`couponNumberPattern`, 예: "1234 - 5678 - 9012")인 줄은 기프티콘 판정에 쓰이므로 숫자는 0 으로 바꾸고 줄표·공백은 남긴다(끝에 붙은 글자는 가린다).
 남긴 글자와 공백 위치가 원문과 같고 `○` 는 키워드에 없으므로, 가린 뒤에도 규칙 분류기의 키워드·시각 판정은 원문과 같다.
+영문 키워드(ASCII)는 분류기와 같게 앞뒤가 낱말 경계일 때만 남긴다. 남기지 않은 이웃 글자는 `○`(글자·숫자 아님)가 되므로 남긴 키워드는
+가린 뒤에도 경계이고, 남기지 않은 키워드는 전부 가려져 새로 걸리지 않는다.
 쿠폰 번호 줄은 숫자를 0 으로만 바꾸고 줄표·공백 자리와 끝 글자 수가 같아, 쿠폰 번호 판정도 원문과 같다.
 문서 글자 수도 같게 글자 하나를 `○` 하나로 바꾸지만, 글자 나누기는 Swift `Character` 의 근사다 (`clusters`).
 키워드와 시각·쿠폰 번호 패턴은 ClassificationRules.swift 에서 읽는다. 읽지 못하면 아무것도 쓰지 않고 실패한다.
@@ -36,7 +39,8 @@ class RulesError(Exception):
 
 
 def load_rules(path=RULES_PATH):
-    """ClassificationRules.swift 에서 키워드 목록과 말풍선 시각·쿠폰 번호 패턴을 읽는다."""
+    """ClassificationRules.swift 에서 키워드 목록과 말풍선 시각(한국어·영어)·쿠폰 번호 패턴을 읽는다.
+    시각 패턴은 둘을 하나로 묶어(어느 하나에 맞으면 시각 줄) 돌려준다."""
     # 주석(문서 주석 포함)과 `let keywords: [String]` 선언이 키워드 블록으로 세지지 않도록, 주석을 지우고 규칙 호출 안에서만 찾는다.
     code = re.sub(r"//.*", "", path.read_text(encoding="utf-8"))
     calls = re.findall(r"InformationRule\((.*?)\n\s*\)", code, re.S)
@@ -54,13 +58,15 @@ def load_rules(path=RULES_PATH):
     if not keywords:
         raise RulesError(f"키워드를 하나도 읽지 못했습니다: {path}")
     keywords = sorted(keywords)
-    patterns = []
-    for name in ["chatTimestampPattern", "couponNumberPattern"]:
-        pattern = re.search(name + r":.*?#/(.*?)/#", code)
+    sources = {}
+    for name in ["chatTimestampPattern", "englishChatTimestampPattern", "couponNumberPattern"]:
+        # 이름 앞이 낱말 경계여야 "chatTimestampPattern" 이 "englishChatTimestampPattern" 안에서 걸리지 않는다(대소문자도 다르다).
+        pattern = re.search(r"\b" + name + r":.*?#/(.*?)/#", code)
         if not pattern:
             raise RulesError(f"{name} 을 읽지 못했습니다: {path}")
-        patterns.append(re.compile(pattern.group(1)))
-    return keywords, *patterns
+        sources[name] = pattern.group(1)
+    timestamp = re.compile(f"(?:{sources['chatTimestampPattern']})|(?:{sources['englishChatTimestampPattern']})")
+    return keywords, timestamp, re.compile(sources["couponNumberPattern"])
 
 
 def clusters(text):
@@ -111,14 +117,38 @@ def mask_line(line, keywords, timestamp, coupon):
     keep = set()
     for keyword in keywords:
         word = clusters(keyword)
+        is_english = keyword.isascii()
         for start in range(len(compact) - len(word) + 1):
             end = start + len(word)
             crosses_space = any(start < n < end for n in space_before)
             aligned = not crosses_space or start == 0 or start in space_before
-            if aligned and compact[start:end] == word:
+            bounded = not is_english or (
+                is_word_boundary(compact, space_before, start) and is_word_end(compact, space_before, end)
+            )
+            if aligned and bounded and compact[start:end] == word:
                 keep.update(positions[start:end])
     masked = "".join(c if c.isspace() or i in keep else MASK for i, c in enumerate(chars))
     return masked, False
+
+
+def is_word_boundary(compact, space_before, index):
+    """`RuleClassifier` 의 `KeywordLine.isWordBoundary` 와 같다: 줄 끝이거나 공백이 있었거나 한쪽이 글자·숫자가 아니다."""
+    if index <= 0 or index >= len(compact) or index in space_before:
+        return True
+    return not is_word(compact[index - 1]) or not is_word(compact[index])
+
+
+def is_word_end(compact, space_before, index):
+    """`KeywordLine.isWordEnd` 와 같다: 낱말 경계이거나, 복수형 "s" 하나 뒤가 낱말 경계다. 남기는 것은 키워드 글자뿐이라
+    "s" 는 가려 `○` 가 되고, 가린 뒤에도 키워드 끝이 경계라 분류기 판정이 같다."""
+    if is_word_boundary(compact, space_before, index):
+        return True
+    return compact[index] == "s" and index not in space_before and is_word_boundary(compact, space_before, index + 1)
+
+
+def is_word(char):
+    """Swift `Character.isLetter || isNumber` 의 근사: 첫 코드 포인트의 유니코드 범주가 글자(L*)나 숫자(N*)다."""
+    return unicodedata.category(char[0])[0] in ("L", "N")
 
 
 def mask_samples(samples, keywords, timestamp, coupon):

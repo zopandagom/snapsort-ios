@@ -8,7 +8,7 @@ import Testing
 struct GifticonModelSourceTests {
   @Test("모델로 채운 필드만 출처에 넣는다(두 필드 모두)")
   func marksBothModelFilledFields() {
-    let lines = [line("가나다카페", y: 0.2), line("Valid until 2026.12.31", y: 0.5)]
+    let lines = [line("가나다카페", y: 0.2), line("Valid 2026.12.31", y: 0.5)]
     let rules = extract(lines)
 
     let filled = fill(rules, GifticonModelAnswer(expiryText: "2026.12.31", redemptionPlace: "가나다카페"), lines)
@@ -35,7 +35,7 @@ struct GifticonModelSourceTests {
 
   @Test("확인하지 못해 버린 답은 출처에 넣지 않는다")
   func doesNotMarkRejectedAnswer() {
-    let lines = [line("GANADA CAFE", y: 0.2), line("Valid until 2026.12.31", y: 0.5)]
+    let lines = [line("GANADA CAFE", y: 0.2), line("Valid 2026.12.31", y: 0.5)]
 
     let filled = fill(
       extract(lines),

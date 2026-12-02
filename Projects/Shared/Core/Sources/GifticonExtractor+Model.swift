@@ -40,7 +40,7 @@ extension GifticonExtractor {
   /// 임시 값이며 정확도 측정 작업에서 조정한다.
   static let otherItemWords = [
     "취소", "반품", "환불", "응모", "신청", "이벤트", "주문", "발행", "구매", "결제", "선물", "등록", "발급", "적립", "배송", "연장",
-    "접수", "order", "issue", "purchase",
+    "접수", "order", "issue", "purchase", "cancel", "refund", "balance", "amount", "cardnumber", "serial",
   ]
   /// 만료 단서로 보는 앞 텍스트의 최대 글자 수(공백 제외). 긴 문장(지시문) 속 날짜를 거른다. 임시 값이다.
   static let maximumClueLength = 20
@@ -56,6 +56,18 @@ extension GifticonExtractor {
   // 앞 경계는 `hasUnreadDate` 가 앞 글자로 보고, 뒤 경계는 부정 전방탐색으로 쓴다.
   /// 연도 없는 월.일("12.31", "~ 3.31"). 뒤가 숫자나 기호로 이어지면 아니다.
   private static var unreadMonthDayPattern: Regex<Substring> { #/\d{1,2}[./\-]\d{1,2}(?![\d./\-])/# }
+  /// 숫자 세 묶음 날짜 모양("31/12/26", "26/12/31"). `DateMention` 이 모호해 날짜로 읽지 않은 빗금 두 자리 연도가 여기 걸린다.
+  /// 가운데 묶음이 1~2자리라 쿠폰 번호·전화번호("1234-5678-9012", "010-1234-5678")는 걸리지 않는다. 뒤가 숫자이거나 숫자로 이어지는
+  /// 기호면 아니다(문장 끝 마침표 "31/12/26." 은 날짜다).
+  private static var unreadNumericDatePattern: Regex<Substring> {
+    #/\d{1,4}[./\-]\d{1,2}[./\-]\d{1,4}(?!\d)(?![./\-]\d)/#
+  }
+
+  /// 날짜로 읽지 않은 숫자 세 묶음 날짜 모양 바로 뒤의 "까지"("31/12/26까지"). 규칙의 만료일 단서로 본다(`hasRuleExpiryClue`).
+  private static var unreadNumericDeadlinePattern: Regex<Substring> {
+    #/\d{1,4}[./\-]\d{1,2}[./\-]\d{1,4}\s*까지/#
+  }
+
   /// 영문 월 이름 + 숫자("Dec 31, 2026", "dec.31"). 긴 이름부터 대조한다.
   private static var englishMonthDatePattern: Regex<Substring> {
     #/
@@ -89,8 +101,13 @@ extension GifticonExtractor {
     calendar: Calendar
   ) -> GifticonInfo {
     let reference = referenceDate.map { LocalDate($0, calendar: calendar) }
+    // `extract` 와 같은 지역 날짜 순서로 원문 날짜를 읽는다(`DateMention.order`).
     let modelExpiry = info.expiryDate == nil
-      ? answer.expiryText.flatMap { self.modelExpiryDate(answer: $0, lines: textLines, reference: reference) }
+      ? answer.expiryText.flatMap { text in
+        DateMention.withOrder(of: calendar) {
+          self.modelExpiryDate(answer: text, lines: textLines, reference: reference)
+        }
+      }
       : nil
     let modelPlace = info.redemptionPlace == nil
       ? answer.redemptionPlace.flatMap { self.modelRedemptionPlace(answer: $0, lines: textLines) }
@@ -126,7 +143,8 @@ extension GifticonExtractor {
 
   // MARK: - 만료일
 
-  /// 규칙이 만료일 단서를 봤는지: 만료일 라벨 줄, "까지" 붙은 날짜, 상대 기간 중 하나라도 있다.
+  /// 규칙이 만료일 단서를 봤는지: 만료일 라벨 줄, "까지" 붙은 날짜(모호해 날짜로 읽지 않은 "31/12/26까지" 포함), 상대 기간 중
+  /// 하나라도 있다.
   /// 규칙은 이 단서로 만료일을 찾거나 모호해서 일부러 비운다. 모델이 그 판단을 덮지 않게 한다.
   static func hasRuleExpiryClue(_ lines: [RecognizedTextLine]) -> Bool {
     let relativePeriod = self.relativePeriodPattern
@@ -134,6 +152,7 @@ extension GifticonExtractor {
       || lines.contains { line in
         DateMention.mentions(in: line.text).contains { self.hasExpirySuffix(after: $0.match, in: line.text) }
           || self.compact(line.text).contains(relativePeriod)
+          || line.text.contains(self.unreadNumericDeadlinePattern)
       }
   }
 
@@ -259,8 +278,9 @@ extension GifticonExtractor {
     }
   }
 
-  /// `mentions` 와 겹치지 않는 날짜 모양 조각이 있는지: 달력에 있을 수 있는 연도 없는 월.일, 영문 월 이름 + 숫자, 연월만, 일 없는 월.
-  /// 월.일·연월은 앞 글자가 숫자나 기호(".", "/", "-")면 더 긴 숫자열(쿠폰 번호·전화번호)이나 날짜의 일부라 세지 않는다.
+  /// `mentions` 와 겹치지 않는 날짜 모양 조각이 있는지: 달력에 있을 수 있는 연도 없는 월.일, 숫자 세 묶음(모호해 읽지 않은
+  /// "31/12/26"), 영문 월 이름 + 숫자, 연월만, 일 없는 월.
+  /// 월.일·숫자 세 묶음·연월은 앞 글자가 숫자나 기호(".", "/", "-")면 더 긴 숫자열(쿠폰 번호·전화번호)이나 날짜의 일부라 세지 않는다.
   /// 영문 월은 앞 글자가 영문자면 다른 단어의 일부("decaf 3")라 세지 않는다(한글 뒤 "유효Dec 31" 은 센다).
   private static func hasUnreadDate(_ text: String, mentions: [DateMention]) -> Bool {
     func isUnread(_ range: Range<String.Index>, unlessAfter isJoined: (Character) -> Bool) -> Bool {
@@ -273,13 +293,15 @@ extension GifticonExtractor {
       return numbers.count == 2 && (1 ... 12).contains(numbers[0]) && (1 ... 31).contains(numbers[1])
         && isUnread(match.range, unlessAfter: isNumberOrJoiner)
     }
+    let numericDate = text.matches(of: self.unreadNumericDatePattern)
+      .contains { isUnread($0.range, unlessAfter: isNumberOrJoiner) }
     let englishMonth = text.matches(of: self.englishMonthDatePattern)
       .contains { isUnread($0.range, unlessAfter: { $0.isASCII && $0.isLetter }) }
     let yearMonth = text.matches(of: self.yearMonthPattern)
       .contains { isUnread($0.range, unlessAfter: isNumberOrJoiner) }
     let monthOnly = text.matches(of: self.monthWithoutDayPattern)
       .contains { isUnread($0.range, unlessAfter: \.isNumber) }
-    return monthDay || englishMonth || yearMonth || monthOnly
+    return monthDay || numericDate || englishMonth || yearMonth || monthOnly
   }
 
   // MARK: - 교환처
@@ -292,14 +314,14 @@ extension GifticonExtractor {
 
   /// 모델이 교환처로 답한 텍스트를 원문으로 확인한 교환처. 날짜가 없는 줄(만료일 라벨 줄 아님)의 전체이거나 줄 앞 단어일 때
   /// 그 줄의 원문 표기를 돌려준다. 문장 속 상호("…애플스토어에서 사용"), 원문에 없는 상호, 날짜나 긴 숫자(쿠폰 번호)가 든 답은 nil.
-  /// 라벨 낱말로 시작하는 답("교환처", "교환처 사정에", 조사가 붙은 "교환처의 사정에")도 nil 이다(안내문 줄 "교환처 사정에 따라 …" 의
+  /// 라벨 낱말로 시작하는 답("교환처", "교환처 사정에", 조사가 붙은 "교환처의 사정에", 영어 "Expires")도 nil 이다(`startsWithLabel`)(안내문 줄 "교환처 사정에 따라 …" 의
   /// 줄 앞 단어와 맞아 확인을 통과한다). 라벨 줄 찾기(`text(after:in:)`)와 달리 조사 예외 없이 공백을 뺀 접두어로 본다.
   /// 안내문 줄(`isNotice`, "매장 사정에 따라 상품이 변경될 수 있습니다")은 대조하지 않는다(줄 앞 단어 "매장 사정에" 를 받지 않는다).
   static func modelRedemptionPlace(answer: String, lines: [RecognizedTextLine]) -> String? {
     guard !self.hasRuleRedemptionPlaceClue(lines), let value = self.cleanedValue(answer),
           value.contains(where: \.isLetter), self.compact(value).count <= self.maximumModelPlaceLength,
           DateMention.mentions(in: value).isEmpty, !self.compact(value).contains(#/\d{4}/#),
-          !(self.redemptionPlaceLabels + self.expiryLabels).contains(where: self.compact(value).lowercased().hasPrefix)
+          !(self.redemptionPlaceLabels + self.expiryLabels).contains(where: { self.startsWithLabel(value, $0) })
     else { return nil }
     let needle = self.foldedCharacters(value).map(\.character)
     let expiryLabelLines = Set(self.labeledLines(lines, labels: self.expiryLabels).map(\.line))
@@ -308,6 +330,14 @@ extension GifticonExtractor {
       .compactMap { self.leadingText(matching: needle, in: $0.text) }
       .first
       .map(String.init)
+  }
+
+  /// 모델 교환처 답이 라벨 낱말로 시작하는지. 한국어 라벨은 공백을 뺀 접두어로 본다(조사가 붙은 "교환처의 사정에" 도).
+  /// 영어 라벨은 라벨 줄 찾기(`text(after:in:)`)처럼 라벨 끝이 낱말 끝이어야 한다("Express"·"Expedia" 는 "exp" 라벨이 아니다).
+  private static func startsWithLabel(_ value: String, _ label: String) -> Bool {
+    label.allSatisfy(\.isASCII)
+      ? self.text(after: label, in: value) != nil
+      : self.compact(value).lowercased().hasPrefix(label)
   }
 
   /// 줄 앞 기호를 건너뛴 텍스트가 `needle`(공백 없이 소문자) 로 시작하고 바로 뒤가 공백이나 줄 끝이면 그 원문 범위.
