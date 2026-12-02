@@ -36,15 +36,23 @@ public struct ExpiryWidgetEntryView: View {
   }
 }
 
+/// 위젯 문구. 모두 이 모듈의 카탈로그(`Resources/Localizable.xcstrings`)에서 화면 언어로 찾는다.
 private enum Copy {
-  static let title = "만료 임박"
-  static let unavailable = "앱을 열어 주세요"
-  static let none = "7일 안에 만료되는 기프티콘이 없어요"
-  static let checking = "확인 중"
+  static var title: String { String(localized: "만료 임박", bundle: .module) }
+  static var unavailable: String { String(localized: "앱을 열어 주세요", bundle: .module) }
+  static var none: String { String(localized: "7일 안에 만료되는 기프티콘이 없어요", bundle: .module) }
+  static var checking: String { String(localized: "확인 중", bundle: .module) }
+
+  /// 만료 임박 개수. "2개"(영어는 복수형 "2 coupons").
+  static func count(_ count: Int) -> String {
+    String(localized: "\(count)개", bundle: .module)
+  }
 
   /// 가장 가까운 만료. 오늘 만료는 "오늘 만료", 남으면 "가장 가까운 D-3".
   static func nearest(_ daysLeft: Int) -> String {
-    daysLeft == 0 ? "오늘 만료" : "가장 가까운 D-\(daysLeft)"
+    daysLeft == 0
+      ? String(localized: "오늘 만료", bundle: .module)
+      : String(localized: "가장 가까운 D-\(daysLeft)", bundle: .module)
   }
 }
 
@@ -86,7 +94,7 @@ private struct SmallView: View {
       case let .summary(summary):
         if let nearest = summary.nearestDaysLeft {
           // 숫자만 크게 두면 남은 날로 읽힐 수 있어 "개"를 붙인다.
-          Text.snapNumbered("\(summary.count)개", fixedSize: 44, weight: .extraBold)
+          Text.snapNumbered(Copy.count(summary.count), fixedSize: 44, weight: .extraBold)
             .minimumScaleFactor(0.5)
             // 아래 본문 글자처럼 색을 쓰는 홈 화면에서만 기준값 색을 쓴다(vibrant 에서 밝기가 불투명도로 바뀌어 흐려지지 않게).
             .foregroundStyle(self
@@ -126,10 +134,10 @@ private struct CircularView: View {
         switch self.content {
         case .unavailable:
           GiftIcon(size: 18, relativeTo: .body)
-          Text("앱 열기")
+          Text("앱 열기", bundle: .module)
             .font(.snap(fixedSize: 9))
         case let .summary(summary):
-          Text("\(summary.count)")
+          Text(summary.count, format: .number)
             .font(.snapNumber(.title3, weight: .extraBold))
             .widgetAccentable()
           // 칸이 좁아 D-day 는 넣지 않는다. 숫자 아래에 추출 대기면 "확인 중"(개수가 바뀔 수 있다), 아니면 1개 이상은 "개"·0개는 선물 아이콘.
@@ -137,7 +145,8 @@ private struct CircularView: View {
             Text(Copy.checking)
               .font(.snap(fixedSize: 9))
           } else if summary.nearestDaysLeft != nil {
-            Text("개")
+            // 숫자 아래 단위. 영어는 개수와 상관없이 맞는 "expiring" 이다.
+            Text("개", bundle: .module)
               .font(.snap(fixedSize: 10))
           } else {
             GiftIcon(size: 12, relativeTo: .caption2)
@@ -165,9 +174,9 @@ private struct RectangularView: View {
         Text(Copy.unavailable)
       case let .summary(summary):
         if let nearest = summary.nearestDaysLeft {
-          Text.snapNumbered("\(summary.count)개 · \(Copy.nearest(nearest))", style: .caption)
+          Text.snapNumbered("\(Copy.count(summary.count)) · \(Copy.nearest(nearest))", style: .caption)
         } else if !summary.isChecking {
-          Text("7일 안에 없어요")
+          Text("7일 안에 없어요", bundle: .module)
         }
         if summary.isChecking {
           Text(Copy.checking)

@@ -1,4 +1,5 @@
 import CoreGraphics
+import CoreText
 import Foundation
 
 /// 캡처형(세로 스크린샷)과 기프티콘 그림. 특정 메신저·쇼핑몰·지도 앱·쿠폰 발급처의 색·서식·로고를 흉내 내지 않는다.
@@ -58,7 +59,9 @@ extension StoreScreenshotArtwork {
       at: CGPoint(x: center, y: 170),
       alignment: .center
     )
-    self.drawText(context, "영수증", TextStyle(size: 26, color: .gray), at: CGPoint(x: center, y: 230), alignment: .center)
+    let copy = StoreScreenshotData.text
+    let caption = TextStyle(size: 26, color: .gray)
+    self.drawText(context, copy.receiptTitle, caption, at: CGPoint(x: center, y: 230), alignment: .center)
     self.dashedLine(context, from: CGPoint(x: paper.minX + 30, y: 300), length: paper.width - 60)
     for (index, item) in receipt.items.enumerated() {
       let y = 330 + CGFloat(index) * 60
@@ -74,7 +77,7 @@ extension StoreScreenshotArtwork {
     let totalY = 330 + CGFloat(receipt.items.count) * 60 + 30
     self.dashedLine(context, from: CGPoint(x: paper.minX + 30, y: totalY), length: paper.width - 60)
     let totalStyle = TextStyle(size: 32, bold: true)
-    self.drawText(context, "합계", totalStyle, at: CGPoint(x: paper.minX + 30, y: totalY + 30))
+    self.drawText(context, copy.receiptTotal, totalStyle, at: CGPoint(x: paper.minX + 30, y: totalY + 30))
     self.drawText(
       context,
       receipt.total,
@@ -84,7 +87,7 @@ extension StoreScreenshotArtwork {
     )
     self.drawText(
       context,
-      "감사합니다",
+      copy.receiptThanks,
       TextStyle(size: 24, color: .gray),
       at: CGPoint(x: center, y: paper.maxY - 70),
       alignment: .center
@@ -96,11 +99,13 @@ extension StoreScreenshotArtwork {
     context.fill(CGRect(origin: .zero, size: size))
     self.fill(context, RGB(0.92, 0.90, 0.91))
     context.fill(CGRect(x: 30, y: 110, width: size.width - 60, height: 60))
-    let products: [(String, RGB)] = [
-      ("니트 가디건", RGB(0.86, 0.72, 0.62)), ("캔버스 가방", RGB(0.62, 0.72, 0.60)), ("머그컵", RGB(0.70, 0.76, 0.90)),
-      ("운동화", RGB(0.94, 0.86, 0.60)), ("목도리", RGB(0.90, 0.62, 0.66)), ("텀블러", RGB(0.66, 0.80, 0.82)),
+    // 상품 이름·가격은 데이터 언어의 글자(`StoreScreenshotData.text`), 색은 같은 순서다.
+    let colors = [
+      RGB(0.86, 0.72, 0.62), RGB(0.62, 0.72, 0.60), RGB(0.70, 0.76, 0.90),
+      RGB(0.94, 0.86, 0.60), RGB(0.90, 0.62, 0.66), RGB(0.66, 0.80, 0.82),
     ]
-    let prices = ["29,000원", "18,500원", "9,900원", "54,000원", "21,000원", "15,800원"]
+    let products = Array(zip(StoreScreenshotData.text.shoppingProducts, colors))
+    let prices = StoreScreenshotData.text.shoppingPrices
     let cardWidth = (size.width - 90) / 2
     for index in 0 ..< 4 {
       let product = products[(index + variant) % products.count]
@@ -134,15 +139,14 @@ extension StoreScreenshotArtwork {
   private static func drawChat(_ context: CGContext, size: CGSize, variant: Int) {
     self.fill(context, RGB(0.97, 0.96, 0.97))
     context.fill(CGRect(origin: .zero, size: size))
-    let messages: [(Bool, String)] = [
-      (false, "주말에 시간 괜찮아?"), (true, "응 토요일 좋아"), (false, "그럼 열두 시에 보자"),
-      (true, "좋아, 점심 같이 먹자"), (false, "사진 나중에 보내 줄게"), (true, "고마워!"),
-      (false, "도착하면 연락해"), (true, "곧 출발해"),
-    ]
+    let messages = StoreScreenshotData.text.chatMessages
     var y: CGFloat = 140
     for index in 0 ..< 7 {
       let (isMine, text) = messages[(index + variant) % messages.count]
-      let bubbleWidth = CGFloat(text.count) * 26 + 50
+      // 한국어는 글자 수로 정한 폭(기존 그림 그대로), 그 밖은 글자 폭을 재서 정한다(라틴 글자는 한글보다 좁다).
+      let bubbleWidth = StoreScreenshotData.language == .korean
+        ? CGFloat(text.count) * 26 + 50
+        : self.textWidth(text, TextStyle(size: 26)) + 50
       let x = isMine ? size.width - bubbleWidth - 30 : 30
       self.fill(context, isMine ? RGB(0.98, 0.80, 0.85) : RGB(0.88, 0.87, 0.89))
       context.addPath(CGPath(
@@ -214,6 +218,11 @@ extension StoreScreenshotArtwork {
         at: CGPoint(x: 52, y: 274 + CGFloat(index) * 56)
       )
     }
+  }
+
+  /// `drawText` 로 그릴 한 줄의 너비.
+  static func textWidth(_ text: String, _ style: TextStyle) -> CGFloat {
+    CGFloat(CTLineGetTypographicBounds(self.line(text, style, font: self.font(style)), nil, nil, nil))
   }
 
   static func dashedLine(_ context: CGContext, from start: CGPoint, length: CGFloat) {

@@ -1,0 +1,1 @@
+Groups similar shots and keeps the best one, so you can clean up at once. Finds trips by place and date and makes folders. Coupon expiry reminders too, all on device.

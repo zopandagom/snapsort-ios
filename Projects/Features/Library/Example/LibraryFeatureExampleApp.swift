@@ -49,8 +49,9 @@ import TripPlaceTesting
 /// 스토어 스크린샷 시나리오 `-scenario storeScreenshots -storeScreen <화면>`(`StoreScreen`:
 /// similarPhotos·home·gifticons·gifticonDetail·trip·
 /// search)는 위 데모 데이터(실제 브랜드 이름이 든 것)를 쓰지 않고 스토어 전용 데이터(`StoreScreenshotData`: 지어낸 교환처·가게·번호,
-/// 코드로 그린 그림, 공공 명소 부근 좌표, 고정 "지금" 2026-11-03 09:41 서울)로 실제 앱과 같은 Feature View 를 띄운다. 디버그 줄·데모 버튼이 없다.
-/// 홈·검색은 `LibraryView` 그대로(검색은 Model 이벤트로 "제주"를 넣는다)이고, 기프티콘 목록·상세·여행 상세·정리는 Example 스택의 처음 경로로 연다
+/// 코드로 그린 그림, 공공 명소 부근 좌표, 고정 "지금" 2026-11-03 09:41)로 실제 앱과 같은 Feature View 를 띄운다. 디버그 줄·데모 버튼이 없다.
+/// 데이터 언어는 Example 이 고른 언어(`-AppleLanguages`)를 따른다: ko 면 한국어 데이터(서울 시간대), 그 밖은 미국판 영어 데이터(로스앤젤레스 시간대).
+/// 홈·검색은 `LibraryView` 그대로(검색은 Model 이벤트로 ko "제주"·en "Honolulu" 를 넣는다)이고, 기프티콘 목록·상세·여행 상세·정리는 Example 스택의 처음 경로로 연다
 /// (홈에서 줌 전환으로 들어온 상태가 아니며 그 화면 안을 눌러도 이동하지 않는다). `scripts/store-screenshots.sh` 가 화면마다 띄워 찍는다.
 @main
 struct LibraryFeatureExampleApp: App {

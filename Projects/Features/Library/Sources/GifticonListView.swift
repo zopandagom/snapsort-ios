@@ -39,8 +39,16 @@ public struct GifticonListView: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .safeAreaInset(edge: .top) {
       SnapSegmentedTabs(selection: self.$tab, tabs: [
-        .init(.unused, "미사용", count: self.displayItems.map { items in items.count { !$0.isUsed } }),
-        .init(.used, "사용함", count: self.displayItems.map { items in items.count(where: \.isUsed) }),
+        .init(
+          .unused,
+          String(localized: "미사용", bundle: .module),
+          count: self.displayItems.map { items in items.count { !$0.isUsed } }
+        ),
+        .init(
+          .used,
+          String(localized: "사용함", bundle: .module),
+          count: self.displayItems.map { items in items.count(where: \.isUsed) }
+        ),
       ])
       .padding(.horizontal)
       .padding(.vertical, 8)
@@ -52,12 +60,12 @@ public struct GifticonListView: View {
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
         Menu {
-          Picker("정렬", selection: self.$sort) {
-            Text("만료 임박순").tag(GifticonSort.expiry)
-            Text("월별").tag(GifticonSort.month)
+          Picker(String(localized: "정렬", bundle: .module), selection: self.$sort) {
+            Text("만료 임박순", bundle: .module).tag(GifticonSort.expiry)
+            Text("월별", bundle: .module).tag(GifticonSort.month)
           }
         } label: {
-          Label("정렬", toolbarIcon: .sort)
+          Label(String(localized: "정렬", bundle: .module), toolbarIcon: .sort)
             // 루트 `snapTheme()` 의 본문 글자색을 물려받으면 유리 툴바 Menu 가 흰색으로 그린다.
             .foregroundStyle(.tint)
         }
@@ -81,7 +89,7 @@ public struct GifticonListView: View {
       ),
       presenting: self.model.alert
     ) { _ in
-      Button("확인", role: .cancel) {}
+      Button(String(localized: "확인", bundle: .module), role: .cancel) {}
     } message: { alert in
       Text(alert.message)
     }
@@ -105,7 +113,11 @@ public struct GifticonListView: View {
   /// View 상태만 바꾸므로 화면이 사라지면 함께 사라진다.
   private func scheduleLingering(_ changes: [ImageAsset.ID: GifticonUsageChange]) {
     for change in self.usage.scheduleNew(changes) {
-      AccessibilityNotification.Announcement(change.isUsed ? "사용함으로 옮겼습니다" : "미사용으로 옮겼습니다").post()
+      AccessibilityNotification.Announcement(
+        change.isUsed
+          ? String(localized: "사용함으로 옮겼습니다", bundle: .module)
+          : String(localized: "미사용으로 옮겼습니다", bundle: .module)
+      ).post()
       let sequence = change.sequence
       Task { @MainActor in
         try? await Task.sleep(for: SnapStamp.settle)
@@ -126,7 +138,7 @@ public struct GifticonListView: View {
     case .loading:
       SnapLoadingDots()
     case .failed:
-      StatusMessageView("기프티콘을 불러오지 못했습니다", symbol: .warning) {
+      StatusMessageView(String(localized: "기프티콘을 불러오지 못했습니다", bundle: .module), symbol: .warning) {
         self.model.retryButtonTapped()
       }
     case let .loaded(items):
@@ -138,7 +150,11 @@ public struct GifticonListView: View {
         calendar: self.model.calendar
       )
       if sections.isEmpty {
-        StatusMessageView(empty: self.tab == .unused ? "사용하지 않은 기프티콘이 없어요" : "사용한 기프티콘이 없어요")
+        StatusMessageView(
+          empty: self.tab == .unused
+            ? String(localized: "사용하지 않은 기프티콘이 없어요", bundle: .module)
+            : String(localized: "사용한 기프티콘이 없어요", bundle: .module)
+        )
       } else if self.categoryModel.category != .gifticon {
         // 지난 카테고리의 썸네일 칸이 이 화면 칸을 막지 않게, 썸네일 칸을 넘겨받은 뒤에 줄을 그린다(`CategoryView.content` 와 같은 이유).
         SnapLoadingDots()
@@ -172,7 +188,7 @@ public struct GifticonListView: View {
             Text(section.kind.title)
           } footer: {
             if section.kind == .checking {
-              Text("글자를 읽으면 만료일을 찾습니다. iCloud 에만 있는 사진은 기기에 내려받은 뒤 확인합니다.")
+              Text("글자를 읽으면 만료일을 찾습니다. iCloud 에만 있는 사진은 기기에 내려받은 뒤 확인합니다.", bundle: .module)
             }
           }
         }
@@ -226,7 +242,11 @@ public struct GifticonListView: View {
 
   /// 줄 오른쪽 버튼. 미사용 탭은 "사용함", 사용함 탭은 "미사용으로"(줄 밀기와 같은 이벤트). 접근성 이름에 교환처를 붙여 어느 줄인지 읽는다.
   private func usageRowButton(_ item: GifticonListItem) -> some View {
-    Button(item.isUsed ? "미사용으로" : "사용함") {
+    Button(
+      item.isUsed
+        ? String(localized: "미사용으로", bundle: .module)
+        : String(localized: "사용함", bundle: .module)
+    ) {
       Task { await self.model.usageToggled(id: item.id, toUsed: !item.isUsed) }
     }
     .buttonStyle(.snapSecondary)
@@ -237,7 +257,9 @@ public struct GifticonListView: View {
   }
 
   private func usageButtonAccessibilityLabel(_ item: GifticonListItem) -> String {
-    let action = item.isUsed ? "미사용으로 되돌리기" : "사용함으로 표시"
+    let action = item.isUsed
+      ? String(localized: "미사용으로 되돌리기", bundle: .module)
+      : String(localized: "사용함으로 표시", bundle: .module)
     guard case let .extracted(info) = item.status, let place = info.redemptionPlace else { return action }
     return "\(place), \(action)"
   }
@@ -246,12 +268,12 @@ public struct GifticonListView: View {
   @ViewBuilder
   private func usageSwipeButton(_ item: GifticonListItem) -> some View {
     if item.isUsed {
-      Button("미사용으로", systemImage: "arrow.uturn.backward") {
+      Button(String(localized: "미사용으로", bundle: .module), systemImage: "arrow.uturn.backward") {
         Task { await self.model.usageToggled(id: item.id, toUsed: false) }
       }
       .tint(SnapColor.swipeRestore)
     } else {
-      Button("사용함", systemImage: "checkmark.seal") {
+      Button(String(localized: "사용함", bundle: .module), systemImage: "checkmark.seal") {
         Task { await self.model.usageToggled(id: item.id, toUsed: true) }
       }
       .tint(SnapColor.swipeUse)
@@ -264,7 +286,7 @@ public struct GifticonListView: View {
     if section.month != nil, let date = section.items.first?.asset.creationDate {
       Text(date, format: .dateTime.year().month(.wide))
     } else {
-      Text("날짜 없음")
+      Text("날짜 없음", bundle: .module)
     }
   }
 }
@@ -272,13 +294,13 @@ public struct GifticonListView: View {
 extension GifticonListAlert {
   var title: String {
     switch self {
-    case .usageUpdateFailed: "사용 여부를 저장하지 못했습니다"
+    case .usageUpdateFailed: String(localized: "사용 여부를 저장하지 못했습니다", bundle: .module)
     }
   }
 
   var message: String {
     switch self {
-    case .usageUpdateFailed: "잠시 뒤 다시 시도해 주세요."
+    case .usageUpdateFailed: String(localized: "잠시 뒤 다시 시도해 주세요.", bundle: .module)
     }
   }
 }

@@ -34,9 +34,9 @@ extension LibraryView {
           self.cleanupCard
             .snapReveal(isRevealed, index: 0)
         }
-        self.categorySection("캡처", group: .information, isRevealed: isRevealed)
-        self.categorySection("사진", group: .photo, isRevealed: isRevealed)
-        self.categorySection("기타", group: .other, isRevealed: isRevealed)
+        self.categorySection(String(localized: "캡처", bundle: .module), group: .information, isRevealed: isRevealed)
+        self.categorySection(String(localized: "사진", bundle: .module), group: .photo, isRevealed: isRevealed)
+        self.categorySection(String(localized: "기타", bundle: .module), group: .other, isRevealed: isRevealed)
         // 앱 안 처리방침 링크(심사 가이드라인 5.1.1(i)). 온보딩은 권한을 허용하면 다시 볼 수 없어 여기에도 둔다.
         PrivacyPolicyLink()
           .frame(maxWidth: .infinity)
@@ -51,7 +51,7 @@ extension LibraryView {
     }
     .onChange(of: self.model.indexingCelebration?.id) { _, id in
       if id != nil {
-        AccessibilityNotification.Announcement("분류를 마쳤습니다").post()
+        AccessibilityNotification.Announcement(String(localized: "분류를 마쳤습니다", bundle: .module)).post()
       }
     }
   }
@@ -89,7 +89,9 @@ extension LibraryView {
   /// 분류된 카테고리가 없을 때의 카드. 분류 중이면 이미지 수와 분류 중임을, 아니면 사진이 들어오면 나눠 둔다고 알린다.
   private var emptyCard: some View {
     StatusMessageView(
-      empty: self.model.isIndexing ? "이미지 \(self.model.imageCount)장" : "아직 나눌 사진이 없어요",
+      empty: self.model.isIndexing
+        ? String(localized: "이미지 \(self.model.imageCount)장", bundle: .module)
+        : String(localized: "아직 나눌 사진이 없어요", bundle: .module),
       description: self.emptyDescription
     )
     .frame(maxWidth: .infinity)
@@ -98,9 +100,9 @@ extension LibraryView {
 
   private var emptyDescription: String {
     if self.model.isIndexing {
-      "이미지를 분류하는 중이에요."
+      String(localized: "이미지를 분류하는 중이에요.", bundle: .module)
     } else {
-      "사진이 들어오면 알아서 나눠 둘게요."
+      String(localized: "사진이 들어오면 알아서 나눠 둘게요.", bundle: .module)
     }
   }
 
@@ -110,9 +112,9 @@ extension LibraryView {
       HStack(spacing: 12) {
         SnapSymbolIcon(.sparkles, size: 36, relativeTo: .title2)
         VStack(alignment: .leading, spacing: 2) {
-          Text("정리 도우미")
+          Text("정리 도우미", bundle: .module)
             .font(.snap(.headline, weight: .bold))
-          Text("비슷한 사진·지난 기프티콘 정리")
+          Text("비슷한 사진·지난 기프티콘 정리", bundle: .module)
             .font(.snap(.footnote))
             .foregroundStyle(SnapColor.accent)
         }
@@ -143,7 +145,7 @@ extension LibraryView {
           self.card(travel.category, count: travel.count, isWide: true, titleLines: .unlimited, isRevealed: isRevealed)
           // 여행은 고른 사진만으로 판정하므로 제한 접근이면 실제 여행과 다를 수 있다 (docs/ARCHITECTURE.md §4 여행 판정).
           if self.model.isLimited {
-            self.footnote("선택한 사진만으로 여행을 찾아 정확하지 않을 수 있습니다.")
+            self.footnote(String(localized: "선택한 사진만으로 여행을 찾아 정확하지 않을 수 있습니다.", bundle: .module))
           }
         }
         let gridRows = rows.filter { $0.category != .travel }
@@ -162,7 +164,7 @@ extension LibraryView {
         }
         // 정보형 카테고리는 2단계에서 글자를 읽으며 더해진다 (docs/ARCHITECTURE.md §4 인덱싱).
         if group == .information, self.model.isIndexing, self.model.indexingProgress?.phase == .recognizingText {
-          self.footnote("글자를 읽는 중이라 개수가 늘어날 수 있습니다.")
+          self.footnote(String(localized: "글자를 읽는 중이라 개수가 늘어날 수 있습니다.", bundle: .module))
         }
       }
     }
@@ -187,7 +189,7 @@ extension LibraryView {
     .snapReveal(isRevealed, index: self.revealIndex(of: category))
   }
 
-  private func footnote(_ text: LocalizedStringKey) -> some View {
+  private func footnote(_ text: String) -> some View {
     Text(text)
       .font(.snap(.footnote))
       .foregroundStyle(.secondary)

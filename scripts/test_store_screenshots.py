@@ -19,6 +19,7 @@ from pathlib import Path
 SCRIPTS = Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
 CAPTIONS = SCRIPTS / "store-captions.tsv"
+CAPTIONS_EN = SCRIPTS / "store-captions.en-US.tsv"
 CHECK = SCRIPTS / "check-store-screenshots.sh"
 COMPOSE = SCRIPTS / "store-compose.swift"
 SHOOT = SCRIPTS / "store-screenshots.sh"
@@ -186,11 +187,26 @@ class ComposeTests(StoreScreenshotTestCase):
 
 
 class CheckTests(StoreScreenshotTestCase):
-    def check(self, folder, captions=None):
+    LANGUAGES = ["ko", "en-US"]
+
+    def setUp(self):
+        super().setUp()
+        # 영어 캡션 줄기는 ko 와 같아야 한다. 레포 파일(구현 중 없을 수 있다) 대신 ko 줄기로 지어낸 파일을 기본으로 쓴다.
+        self.captions_en = self.tmp.parent / f"{self.tmp.name}-captions.en-US.tsv"
+        self.captions_en.write_text("# comment\n" + "".join(f"{stem}\tCaption\n" for stem in caption_stems()), encoding="utf-8")
+        self.addCleanup(self.captions_en.unlink)
+
+    def check(self, folder, captions=None, captions_en=None):
         env = dict(os.environ)
         if captions is not None:
             env["STORE_CAPTIONS"] = str(captions)
+        env["STORE_CAPTIONS_EN"] = str(captions_en or self.captions_en)
         return run([CHECK, folder], env=env)
+
+    def fill_languages(self, stems=None, **overrides):
+        """언어 폴더마다 stems(기본 캡션 줄기 전부)를 채운다. overrides 로 언어별 줄기를 바꾼다(en_US=… 처럼 - 대신 _)."""
+        for language in self.LANGUAGES:
+            self.fill(self.tmp / language, overrides.get(language.replace("-", "_"), stems or caption_stems()))
 
     def assert_fails(self, result, message):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
@@ -205,53 +221,80 @@ class CheckTests(StoreScreenshotTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("OK 스토어 스크린샷 6장", result.stdout)
 
-    def test_passes_complete_language_folder(self):
-        self.fill(self.tmp / "ko", caption_stems())
+    def test_passes_complete_language_folders(self):
+        self.fill_languages()
         (self.tmp / "ko" / ".gitkeep").touch()
 
-        self.assertEqual(self.check(self.tmp).returncode, 0)
+        result = self.check(self.tmp)
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("OK 스토어 스크린샷 2개 언어(ko en-US) 각 6장", result.stdout)
 
     def test_fails_on_empty_language_folder(self):
-        (self.tmp / "ko").mkdir()
+        self.fill_languages(ko=[])
         (self.tmp / "ko" / ".gitkeep").touch()
 
         self.assert_fails(self.check(self.tmp), f"없음: ko/{caption_stems()[0]}.png")
 
     def test_fails_on_missing_image(self):
-        self.fill(self.tmp / "ko", caption_stems()[:5])
+        self.fill_languages(ko=caption_stems()[:5])
 
         self.assert_fails(self.check(self.tmp), f"없음: ko/{caption_stems()[5]}.png")
 
+    def test_fails_on_missing_english_image(self):
+        self.fill_languages(en_US=caption_stems()[1:])
+
+        self.assert_fails(self.check(self.tmp), f"없음: en-US/{caption_stems()[0]}.png")
+
+    def test_fails_on_missing_english_folder(self):
+        self.fill(self.tmp / "ko", caption_stems())
+
+        self.assert_fails(self.check(self.tmp), f"없음: en-US/{caption_stems()[0]}.png")
+
     def test_fails_on_extra_image(self):
-        self.fill(self.tmp / "ko", caption_stems() + ["07-extra"])
+        self.fill_languages(ko=caption_stems() + ["07-extra"])
 
         self.assert_fails(self.check(self.tmp), "여분: ko/07-extra.png")
 
     def test_fails_on_wrong_name(self):
         stems = caption_stems()
-        self.fill(self.tmp / "ko", stems[:5] + ["06-clean"])
+        self.fill_languages(en_US=stems[:5] + ["06-clean"])
 
-        self.assert_fails(self.check(self.tmp), "여분: ko/06-clean.png")
+        self.assert_fails(self.check(self.tmp), "여분: en-US/06-clean.png")
 
     def test_fails_on_other_language_folder(self):
-        self.fill(self.tmp / "ko", caption_stems())
-        self.fill(self.tmp / "en-US", ["01-home"])
+        self.fill_languages()
+        self.fill(self.tmp / "ja", ["01-home"])
 
-        self.assert_fails(self.check(self.tmp), "여분: en-US/01-home.png")
+        self.assert_fails(self.check(self.tmp), "여분: ja/01-home.png")
 
     def test_fails_on_wrong_size(self):
         stems = caption_stems()
-        self.fill(self.tmp / "ko", stems)
-        shutil.copy(self.small, self.tmp / "ko" / f"{stems[2]}.png")
+        self.fill_languages()
+        shutil.copy(self.small, self.tmp / "en-US" / f"{stems[2]}.png")
 
-        self.assert_fails(self.check(self.tmp), f"ko/{stems[2]}.png 이 1320x2868 가 아닙니다 (100x200)")
+        self.assert_fails(self.check(self.tmp), f"en-US/{stems[2]}.png 이 1320x2868 가 아닙니다 (100x200)")
 
     def test_fails_on_alpha(self):
         stems = caption_stems()
-        self.fill(self.tmp / "ko", stems)
+        self.fill_languages()
         shutil.copy(self.alpha, self.tmp / "ko" / f"{stems[0]}.png")
 
         self.assert_fails(self.check(self.tmp), "알파 채널")
+
+    def test_fails_when_english_caption_stems_differ(self):
+        self.fill_languages()
+        stems = caption_stems()
+        captions_en = self.tmp.parent / f"{self.tmp.name}-bad.en-US.tsv"
+        self.addCleanup(captions_en.unlink)
+        captions_en.write_text("".join(f"{stem}\tCaption\n" for stem in [stems[1], stems[0]] + stems[2:]), encoding="utf-8")
+
+        self.assert_fails(self.check(self.tmp, captions_en=captions_en), "영어 캡션 목록의 줄기가 ko 와 다릅니다")
+
+    def test_fails_when_english_caption_list_is_missing(self):
+        self.fill_languages()
+
+        self.assert_fails(self.check(self.tmp, captions_en=self.tmp.parent / "없는 캡션.tsv"), "영어 캡션 목록이 없습니다")
 
     def test_fails_when_caption_list_is_not_six(self):
         captions = self.tmp / "captions.tsv"
@@ -273,8 +316,8 @@ class CheckTests(StoreScreenshotTestCase):
         self.assert_fails(self.check(self.tmp, captions), "줄기 형식")
 
     def test_repository_screenshots_pass(self):
-        """레포에는 항상 업로드할 수 있는 6장이 있어야 한다(출시 lane 이 같은 검사로 멈춘다)."""
-        result = self.check(ROOT / "fastlane/screenshots")
+        """레포에는 항상 업로드할 수 있는 언어별 6장이 있어야 한다(출시 lane 이 같은 검사로 멈춘다). 영어 캡션도 레포 파일로 본다."""
+        result = self.check(ROOT / "fastlane/screenshots", captions_en=SCRIPTS / "store-captions.en-US.tsv")
 
         self.assertEqual(result.returncode, 0, result.stderr)
 
@@ -397,14 +440,18 @@ class ScreenTableTests(unittest.TestCase):
         self.assertEqual([line.split("\t")[1] for line in result.stdout.splitlines()], cases)
 
     def test_captions_have_six_entries_with_one_or_two_lines(self):
-        lines = [
-            line
-            for line in CAPTIONS.read_text(encoding="utf-8").splitlines()
-            if line.strip() and not line.startswith("#")
-        ]
-        self.assertEqual(len(lines), 6)
-        for line in lines:
-            self.assertIn(len(line.split("\t")), (2, 3), line)
+        for captions in (CAPTIONS, CAPTIONS_EN):
+            lines = [
+                line
+                for line in captions.read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.startswith("#")
+            ]
+            self.assertEqual(len(lines), 6, captions.name)
+            for line in lines:
+                self.assertIn(len(line.split("\t")), (2, 3), f"{captions.name}: {line}")
+
+    def test_english_caption_stems_match_korean(self):
+        self.assertEqual(caption_stems(CAPTIONS_EN), caption_stems())
 
 
 if __name__ == "__main__":

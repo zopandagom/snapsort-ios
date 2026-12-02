@@ -35,21 +35,25 @@ public extension LibraryModel {
   static let continuedIndexingText = ContinuedIndexingText(
     title: { status in
       switch status.stage {
-      case .preparing: "이미지 분류 준비 중"
-      case .classifying: "이미지 분류 중"
-      case .recognizingText: "글자 읽는 중"
-      case .fetchingPlaceNames: "장소 이름 받는 중"
+      case .preparing: String(localized: "이미지 분류 준비 중", bundle: .module)
+      case .classifying: String(localized: "이미지 분류 중", bundle: .module)
+      case .recognizingText: String(localized: "글자 읽는 중", bundle: .module)
+      case .fetchingPlaceNames: String(localized: "장소 이름 받는 중", bundle: .module)
       }
     },
     subtitle: { status in
       switch status.stage {
       case .preparing:
-        "홈으로 나가도 이어서 분류합니다"
+        String(localized: "홈으로 나가도 이어서 분류합니다", bundle: .module)
       case .classifying, .recognizingText:
-        "\(status.doneCount)/\(status.totalCount)장"
+        String(localized: "\(status.doneCount)/\(status.totalCount)장", bundle: .module)
       case .fetchingPlaceNames:
         // 회차가 물을 키를 정하기 전(앞 회차가 남긴 요청 기다림 등)에는 수가 없다.
-        status.totalCount > 0 ? "\(status.doneCount)/\(status.totalCount)곳" : "잠시만 기다려 주세요"
+        if status.totalCount > 0 {
+          String(localized: "\(status.doneCount)/\(status.totalCount)곳", bundle: .module)
+        } else {
+          String(localized: "잠시만 기다려 주세요", bundle: .module)
+        }
       }
     }
   )

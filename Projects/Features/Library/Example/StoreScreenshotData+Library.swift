@@ -30,10 +30,17 @@ extension StoreScreenshotData {
     let end: Date
     let photoCount: Int
     let placeName: String
+    /// 장소 캐시의 시간대(여행 기간 표시가 이 시간대로 계산된다).
+    var timeZoneIdentifier = "Asia/Seoul"
   }
 
-  /// 0번 성산(4번 화면이 연다), 1번 경주, 2번 강릉. 세 여행 모두 장소 이름이 캐시돼 있어 지오코딩을 기다리지 않는다.
-  static let trips: [TripDemo] = [
+  static let trips: [TripDemo] = switch StoreScreenshotData.language {
+  case .korean: StoreScreenshotData.koreanTrips
+  case .english: StoreScreenshotData.englishTrips
+  }
+
+  /// 0번 성산(2번 화면이 연다), 1번 경주, 2번 강릉. 세 여행 모두 장소 이름이 캐시돼 있어 지오코딩을 기다리지 않는다.
+  static let koreanTrips: [TripDemo] = [
     TripDemo(
       key: "seongsan",
       center: Coordinate(latitude: 33.4581, longitude: 126.9425),
@@ -70,8 +77,11 @@ extension StoreScreenshotData {
     ),
   ]
 
-  /// 4번 화면이 여는 여행 번호. 지도에 상호 POI 가 보이면 1(경주)·2(강릉) 순으로 바꿔 다시 찍는다.
-  static let shownTripIndex = 0
+  /// 2번 화면이 여는 여행 번호. 지도에 상호 POI 가 보이면 그 언어의 값을 1·2 순으로 바꿔 다시 찍는다(언어별로 따로).
+  static let shownTripIndex = switch StoreScreenshotData.language {
+  case .korean: 0
+  case .english: StoreScreenshotData.englishShownTripIndex
+  }
 
   static func tripPhotoID(_ trip: Int, _ index: Int) -> ImageAsset.ID {
     "store-trip-\(self.trips[trip].key)-\(index)"
@@ -93,7 +103,7 @@ extension StoreScreenshotData {
     var places: [RoundedCoordinate: CachedPlace] = [:]
     for demo in self.trips {
       if let key = RoundedCoordinate(demo.center) {
-        places[key] = CachedPlace(name: .named(demo.placeName), timeZoneIdentifier: "Asia/Seoul")
+        places[key] = CachedPlace(name: .named(demo.placeName), timeZoneIdentifier: demo.timeZoneIdentifier)
       }
     }
     return places
@@ -137,13 +147,25 @@ extension StoreScreenshotData {
       category: .receipt,
       art: .receipt(StoreScreenshotArtwork.Receipt(
         store: store,
-        items: items.map { StoreScreenshotArtwork.Item(name: $0.0, price: self.won($0.1)) },
-        total: self.won(total)
+        items: items.map { StoreScreenshotArtwork.Item(name: $0.0, price: self.money($0.1)) },
+        total: self.money(total)
       )),
-      lines: [store, "합계 \(self.won(total))"],
+      lines: [store, self.text.receiptTotalLine(self.money(total))],
       creationDate: date ?? self.ago(days: days, minutes: 140),
-      receipt: .preview(store, krw: total)
+      receipt: self.language == .korean ? .preview(store, krw: total) : .preview(
+        store,
+        minorUnits: total,
+        currency: .usd
+      )
     )
+  }
+
+  /// 데이터 언어의 금액 글자. ko 는 원, en 은 센트 단위 금액을 달러로.
+  static func money(_ amount: Int) -> String {
+    switch self.language {
+    case .korean: self.won(amount)
+    case .english: self.dollars(cents: amount)
+    }
   }
 
   static func won(_ amount: Int) -> String {
@@ -162,7 +184,12 @@ extension StoreScreenshotData {
     )
   }
 
-  static let captures: [CaptureDemo] = {
+  static let captures: [CaptureDemo] = switch StoreScreenshotData.language {
+  case .korean: StoreScreenshotData.koreanCaptures
+  case .english: StoreScreenshotData.englishCaptures
+  }
+
+  static let koreanCaptures: [CaptureDemo] = {
     let seongsan = StoreScreenshotData.trips[0]
     let middle = seongsan.start.addingTimeInterval(seongsan.end.timeIntervalSince(seongsan.start) / 2)
     var captures: [CaptureDemo] = [

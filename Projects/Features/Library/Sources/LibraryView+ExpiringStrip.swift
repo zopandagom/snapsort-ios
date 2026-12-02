@@ -77,16 +77,20 @@ struct LibraryExpiringStripView: View {
   }
 
   private var title: some View {
-    Text.snapNumbered("곧 만료되는 기프티콘 \(self.strip.count)개", style: .headline, weight: .bold)
-      .snapRollingNumber(self.strip.count)
-      .accessibilityAddTraits(.isHeader)
+    Text.snapNumbered(
+      String(localized: "곧 만료되는 기프티콘 \(self.strip.count)개", bundle: .module),
+      style: .headline,
+      weight: .bold
+    )
+    .snapRollingNumber(self.strip.count)
+    .accessibilityAddTraits(.isHeader)
   }
 
   /// 기프티콘 목록을 연다. 줌 전환은 루트의 `navigationDestination` 이 기프티콘 **카드**를 출발점으로 건다(같은 출처를 여기 또 달지 않는다).
   private var allLink: some View {
     NavigationLink(value: ImageCategory.gifticon) {
       HStack(spacing: 2) {
-        Text("모두 보기")
+        Text("모두 보기", bundle: .module)
         Image(systemName: "chevron.right")
           .imageScale(.small)
       }
@@ -94,7 +98,7 @@ struct LibraryExpiringStripView: View {
       .foregroundStyle(SnapColor.accent)
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(Text("기프티콘 모두 보기"))
+    .accessibilityLabel(Text("기프티콘 모두 보기", bundle: .module))
   }
 
   // MARK: 칩
@@ -151,7 +155,7 @@ struct LibraryExpiringStripView: View {
         }
       // 칩에는 날짜 글자가 없어 D-n 이 추정일 수 있음을 따로 보일 곳이 없으므로, 교환처·만료일 어느 쪽이 추정이어도 "추정"을 붙인다.
       VStack(alignment: .leading, spacing: 2) {
-        Text(place ?? "교환처 모름")
+        Text(place ?? String(localized: "교환처 모름", bundle: .module))
           .font(.snap(.caption))
           .foregroundStyle(place != nil ? .primary : .secondary)
           .lineLimit(self.isAccessibilitySize ? 2 : 1)
@@ -174,7 +178,7 @@ struct LibraryExpiringStripView: View {
           .foregroundStyle(SnapColor.accent)
           .frame(width: self.side, height: self.side)
           .background(SnapColor.blush, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        Text("더 보기")
+        Text("더 보기", bundle: .module)
           .font(.snap(.caption))
           .foregroundStyle(.secondary)
           .lineLimit(self.isAccessibilitySize ? 2 : 1)
@@ -183,7 +187,7 @@ struct LibraryExpiringStripView: View {
       .accessibilityElement(children: .ignore)
     }
     .buttonStyle(.snapCard)
-    .accessibilityLabel(Text("기프티콘 \(count)개 더 보기"))
+    .accessibilityLabel(Text("기프티콘 \(count)개 더 보기", bundle: .module))
   }
 
   /// `LibraryCategoryCard.tiles` 와 같은 매핑.
@@ -209,11 +213,12 @@ struct LibraryExpiringStripView: View {
   private static func accessibilityLabel(_ chip: ExpiringGifticon) -> Text {
     let place = Self.place(of: chip.item)
     let dueText = switch chip.due {
-    case .remaining(days: 0): "오늘 만료"
-    case let .remaining(days): "\(days)일 남음"
-    case let .expired(daysAgo): "\(daysAgo)일 지남"
+    case .remaining(days: 0): String(localized: "오늘 만료", bundle: .module)
+    case let .remaining(days): String(localized: "\(days)일 남음", bundle: .module)
+    case let .expired(daysAgo): String(localized: "\(daysAgo)일 지남", bundle: .module)
     }
-    let text = "\(place ?? "교환처 모름"), \(dueText)"
-    return Text(verbatim: chip.item.estimatedFields.isEmpty ? text : "\(text), 추정 포함")
+    let placeText = place ?? String(localized: "교환처 모름", bundle: .module)
+    guard !chip.item.estimatedFields.isEmpty else { return Text(verbatim: "\(placeText), \(dueText)") }
+    return Text("\(placeText), \(dueText), 추정 포함", bundle: .module)
   }
 }

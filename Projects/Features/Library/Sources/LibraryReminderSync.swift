@@ -123,7 +123,7 @@ final class LibraryReminderSync {
     guard self.isCurrent(generation) else { return }
     self.widgetReload.expiriesRead(expiries, isChecking: !pendingExtractionIDs.isEmpty, now: now)
     let desired = ExpiryReminderPlanner.reminders(for: expiries, now: now, calendar: self.calendar)
-      .map { $0.notificationRequest(calendar: self.calendar) }
+      .map { $0.notificationRequest(calendar: self.calendar, language: LibraryText.language) }
     self.hasPlannedReminder = !desired.isEmpty
 
     await Self.applyReminderChanges(

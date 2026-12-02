@@ -10,8 +10,9 @@ public enum ExpiryWidgetConfiguration {
     StaticConfiguration(kind: ExpiryWidgetTimeline.kind, provider: provider) { entry in
       FamilyReadingView(entry: entry)
     }
-    .configurationDisplayName("만료 임박 기프티콘")
-    .description("7일 안에 만료되는 기프티콘 수와 가장 가까운 D-day")
+    // `LocalizedStringKey` 판은 Bundle.main 에서 찾으므로 모듈 번들을 쓰는 `Text` 판으로 넘긴다.
+    .configurationDisplayName(Text("만료 임박 기프티콘", bundle: .module))
+    .description(Text("7일 안에 만료되는 기프티콘 수와 가장 가까운 D-day", bundle: .module))
     .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular])
   }
 }

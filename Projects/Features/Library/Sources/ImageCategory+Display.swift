@@ -5,18 +5,18 @@ import DesignSystem
 extension ImageCategory {
   var title: String {
     switch self {
-    case .gifticon: "기프티콘"
-    case .receipt: "영수증"
-    case .chat: "대화 캡처"
-    case .shopping: "쇼핑"
-    case .map: "지도"
-    case .document: "문서·메모"
-    case .travel: "여행"
-    case .food: "음식"
-    case .people: "인물"
-    case .pet: "반려동물"
-    case .landscape: "풍경"
-    case .other: "기타"
+    case .gifticon: String(localized: "기프티콘", bundle: .module)
+    case .receipt: String(localized: "영수증", bundle: .module)
+    case .chat: String(localized: "대화 캡처", bundle: .module)
+    case .shopping: String(localized: "쇼핑", bundle: .module)
+    case .map: String(localized: "지도", bundle: .module)
+    case .document: String(localized: "문서·메모", bundle: .module)
+    case .travel: String(localized: "여행", bundle: .module)
+    case .food: String(localized: "음식", bundle: .module)
+    case .people: String(localized: "인물", bundle: .module)
+    case .pet: String(localized: "반려동물", bundle: .module)
+    case .landscape: String(localized: "풍경", bundle: .module)
+    case .other: String(localized: "기타", bundle: .module)
     }
   }
 
@@ -58,6 +58,8 @@ extension ImageCategory {
 
   /// 여행은 이미지 수가 아니라 여행 수를 센다 (`LibraryModel.categoryCounts`).
   func countText(_ count: Int) -> String {
-    self == .travel ? "\(count)번" : "\(count)장"
+    self == .travel
+      ? String(localized: "\(count)번", bundle: .module)
+      : String(localized: "\(count)장", bundle: .module)
   }
 }

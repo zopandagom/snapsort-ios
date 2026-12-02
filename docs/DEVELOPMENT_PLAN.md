@@ -18,6 +18,7 @@ iOS 사진 앱도 기기 안에서 "여행", "음식" 검색과 여행 추억을
 
 ### 출시 후 후보
 - 일정 캡처 → 캘린더에 추가 (EventKit)
+- 영문 글자 분류·추출: 미국 몰·브랜드·지역 목록과 영어 쿠폰·영수증 대조(영문화 PR 본문 범위의 사용자 결정 후속. 지금은 Core 닫힌 목록이 한국 이름뿐이라 영어 화면에서도 묶음 이름이 한국어다, ARCHITECTURE §4 캡처 묶음 추출)
 
 ## 로드맵
 | 주차 | 기간 | 목표 | 완료 기준 |
@@ -58,13 +59,13 @@ iOS 사진 앱도 기기 안에서 "여행", "음식" 검색과 여행 추억을
 |---|---|---|
 | Apple Developer Program 가입 (개인, 연 99달러) | W1 실기기 테스트 전 | ☑ |
 | App ID `com.zopandagom.snapsort`(+ 위젯 `com.zopandagom.snapsort.widget`) + App Group `group.com.zopandagom.snapsort` 등록 | W4 (위젯과 SwiftData 저장소 공유. App Group 은 등록함, App ID 연결은 실기기 빌드 서명으로 확인함) | ☑ |
-| App Store Connect 앱 생성, 앱 이름 선점 ("간직함" / 영어 "Ganjik") | 가능한 빨리 | ☑ |
+| App Store Connect 앱 생성, 앱 이름 선점 ("간직함". 영어 이름은 en-US 현지화의 "Kipsy - Similar Photo Cleaner", 홈 화면 이름 "Kipsy". 처음 선점한 영어 이름을 바꾼다) | 가능한 빨리 | ☑ |
 | 출시 CD(태그 push → 업로드·심사 제출·자동 공개, CONVENTIONS §5 태그 출시): 레포 Secrets `ASC_KEY_ID`·`ASC_ISSUER_ID`·`ASC_KEY_P8`(Admin 역할 API 키 `.p8` 의 base64) 등록 → 출시 워크플로 머지 뒤 main 에서 리허설(`gh workflow run Release --ref main -f version=1.0.0 -f submit=false`: 업로드까지, 심사 제출 없음) 통과 → App Store Connect 첫 1회 수동 항목(개인정보 라벨·연령 등급·가격·판매 국가·콘텐츠 권리 선언) 입력 → 스토어 설명·스크린샷(아래 ASO 행) 머지 뒤 첫 태그. 리허설이 지나지 않는 경로(처리 대기·심사 제출·제출 확인)는 첫 태그에서 처음 돌므로 실행을 끝까지 지켜본다 | W6 | ☐ |
 | 분류 정확도용 샘플 세트 (카테고리별 20장+. 이미지는 커밋하지 않고 실기기에서 Debug 기록 도구로 기록한 분류 입력을 가려서 `ClassificationSamples.json` 에 넣는다, CONVENTIONS §3) | W2 시작 전 | ☐ |
 | 가격 정책 결정: 무료(인앱 결제 없음), 2026-10-26 결정 | W5 전 | ☑ |
 | `PrivacyInfo.xcprivacy` 작성, 개인정보 처리방침 페이지 (위치 좌표의 Apple 시스템 서비스 사용, 분류 결과 저장 파일의 기기 백업 제외 명시). 매니페스트·본문(`site/privacy/index.html`)·Pages 워크플로·앱 안 링크는 레포에 있다(ARCHITECTURE §2·§4 개인정보 처리방침). 레포 설정에서 Pages(Source: GitHub Actions)를 켜고(워크플로 첫 머지 전에. 머지 뒤에 켰으면 Actions → Pages → Run workflow 로 한 번 돌린다) 게시 URL 이 열리며 App Store Connect 에 처리방침 URL·개인정보 라벨("데이터를 수집하지 않음")을 넣은 뒤 ☑ | W6 | ☐ |
 | 사진 권한 문구(`NSPhotoLibraryUsageDescription`)를 전체 이미지 분류·정리(삭제) 용도로 수정 | 전체 이미지 조회 PR | ☑ |
-| 스토어 스크린샷·설명·키워드 (ASO): 문구는 `fastlane/metadata/`(`ko/` 의 이름·부제·키워드·홍보 문구·설명·지원 URL, 루트의 `copyright.txt`·`primary_category.txt`), 스크린샷은 `make store-screenshots` 로 만든 `fastlane/screenshots/ko/` 6장(6.9인치), 지원 페이지는 `site/support/`(ARCHITECTURE §2 빌드 설정 출시·§4 개인정보 처리방침). 리허설도 업로드까지 하므로 App Store Connect 의 ko 스크린샷을 레포 세트로 바꾼다. 리허설에서 메타데이터·스크린샷 업로드가 지나고 App Store Connect 에 반영된 것을 확인한 뒤 ☑ | W6 | ☐ |
+| 스토어 스크린샷·설명·키워드 (ASO): 문구는 `fastlane/metadata/`(언어 폴더 `ko/`·`en-US/` 의 이름·부제·키워드·홍보 문구·설명·지원 URL, 루트의 `copyright.txt`·`primary_category.txt`), 스크린샷은 `make store-screenshots` 로 만든 `fastlane/screenshots/ko/`·`en-US/` 각 6장(6.9인치), 지원 페이지는 `site/support/`·`site/support/en/`(ARCHITECTURE §2 빌드 설정 출시·§4 개인정보 처리방침). 리허설도 업로드까지 하므로 App Store Connect 의 언어별 스크린샷을 레포 세트로 바꾼다. 리허설에서 메타데이터·스크린샷 업로드가 지나고 App Store Connect 에 반영된 것을 확인한 뒤 ☑ | W6 | ☐ |
 
 ## 위험과 대응
 | 위험 | 대응 |

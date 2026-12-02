@@ -15,7 +15,7 @@ import WidgetTimelineTesting
 @MainActor
 enum ReminderFixture {
   /// 2026-10-29 만료 한 장의 7일 전·1일 전 알림 식별자.
-  static let expectedIDsFor1029 = ["expiry.v1.gregorian.20261022.0.1", "expiry.v1.gregorian.20261028.1.0"]
+  static let expectedIDsFor1029 = ["expiry.v2.ko.gregorian.20261022.0.1", "expiry.v2.ko.gregorian.20261028.1.0"]
 
   static func model(
     photoStore: PhotoStoreClientFake,

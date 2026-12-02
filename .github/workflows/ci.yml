@@ -113,14 +113,17 @@ jobs:
           persist-credentials: false # checkout 뒤에 git 인증이 필요 없다
       - uses: jdx/mise-action@v5
       - name: Build & Test
+        id: test
         run: make test
       # 테스트 성공·실패와 관계없이 결과를 요약해 PR 코멘트 하나를 push 마다 갱신한다.
       # lint 가 실패한 push 는 lint 잡이 같은 코멘트를 "테스트 미수행"으로 바꾼다.
       - name: 테스트 결과 요약
         if: ${{ !cancelled() }}
+        env:
+          TEST_OUTCOME: ${{ steps.test.outcome }} # 테스트는 통과했는데 make test 가 실패한 경우(현지화 검사)를 가린다
         run: |
           mkdir -p build
-          .github/scripts/test-summary.sh build/TestResults.xcresult > build/test-summary.md
+          .github/scripts/test-summary.sh build/TestResults.xcresult "$TEST_OUTCOME" > build/test-summary.md
           cat build/test-summary.md >> "$GITHUB_STEP_SUMMARY"
       - name: 테스트 결과 PR 코멘트
         # 조건은 lint 잡의 "테스트 미수행 PR 코멘트"와 같다.

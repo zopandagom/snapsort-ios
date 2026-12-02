@@ -366,18 +366,8 @@ extension StoreScreenshotArtwork {
     at point: CGPoint,
     alignment: TextAlignment = .leading
   ) {
-    let font = CTFontCreateUIFontForLanguage(style.bold ? .emphasizedSystem : .system, style.size, "ko" as CFString)
-      ?? CTFontCreateWithName("Helvetica" as CFString, style.size, nil)
-    let attributes: [NSAttributedString.Key: Any] = [
-      NSAttributedString.Key(kCTFontAttributeName as String): font,
-      NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(
-        red: style.color.red,
-        green: style.color.green,
-        blue: style.color.blue,
-        alpha: 1
-      ),
-    ]
-    let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
+    let font = self.font(style)
+    let line = self.line(text, style, font: font)
     let lineWidth = CTLineGetTypographicBounds(line, nil, nil, nil)
     let originX = switch alignment {
     case .leading: point.x
@@ -389,5 +379,21 @@ extension StoreScreenshotArtwork {
     context.textPosition = CGPoint(x: originX, y: point.y + CTFontGetAscent(font))
     CTLineDraw(line, context)
     context.restoreGState()
+  }
+
+  /// 글꼴 언어는 데이터 언어다.
+  static func font(_ style: TextStyle) -> CTFont {
+    let language = StoreScreenshotData.language.code as CFString
+    return CTFontCreateUIFontForLanguage(style.bold ? .emphasizedSystem : .system, style.size, language)
+      ?? CTFontCreateWithName("Helvetica" as CFString, style.size, nil)
+  }
+
+  static func line(_ text: String, _ style: TextStyle, font: CTFont) -> CTLine {
+    let color = CGColor(red: style.color.red, green: style.color.green, blue: style.color.blue, alpha: 1)
+    let attributes: [NSAttributedString.Key: Any] = [
+      NSAttributedString.Key(kCTFontAttributeName as String): font,
+      NSAttributedString.Key(kCTForegroundColorAttributeName as String): color,
+    ]
+    return CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
   }
 }

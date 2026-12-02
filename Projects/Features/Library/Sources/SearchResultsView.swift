@@ -38,19 +38,19 @@ struct SearchResultsView: View {
   private var contentView: some View {
     if self.model.loadState == .unavailable {
       StatusMessageView(
-        "검색할 수 없습니다",
+        String(localized: "검색할 수 없습니다", bundle: .module),
         symbol: .search,
-        description: "분류 결과를 열지 못했습니다."
+        description: String(localized: "분류 결과를 열지 못했습니다.", bundle: .module)
       )
     } else if self.model.loadState == .failed {
       // 검색어가 없어도 실패 화면이다. 안내만 보이면 입력해도 결과가 안 나오는 이유를 모른다.
-      StatusMessageView("검색을 준비하지 못했습니다", symbol: .warning) {
+      StatusMessageView(String(localized: "검색을 준비하지 못했습니다", bundle: .module), symbol: .warning) {
         self.model.retryButtonTapped()
       }
     } else if !self.model.hasQuery {
       SnapList {
         Section {
-          Text("사진 속 글자, 쇼핑몰·브랜드·대화 앱·지역, 카테고리, 여행 장소 이름으로 찾습니다.")
+          Text("사진 속 글자, 쇼핑몰·브랜드·대화 앱·지역, 카테고리, 여행 장소 이름으로 찾습니다.", bundle: .module)
             .foregroundStyle(.secondary)
         }
         self.notices
@@ -60,8 +60,11 @@ struct SearchResultsView: View {
         SnapList {
           Section {
             // 검색어는 검색창에 그대로 보이므로 문구에 다시 넣지 않는다.
-            StatusMessageView(empty: "검색 결과가 없어요", description: "맞춤법을 확인하거나 다른 검색어로 찾아보세요.")
-              .listRowBackground(Color.clear)
+            StatusMessageView(
+              empty: String(localized: "검색 결과가 없어요", bundle: .module),
+              description: String(localized: "맞춤법을 확인하거나 다른 검색어로 찾아보세요.", bundle: .module)
+            )
+            .listRowBackground(Color.clear)
           }
           self.notices
         }
@@ -92,7 +95,7 @@ struct SearchResultsView: View {
   private func listContent(_ results: SearchResults) -> some View {
     SnapList {
       if !results.categories.isEmpty {
-        Section("카테고리") {
+        Section(String(localized: "카테고리", bundle: .module)) {
           ForEach(results.categories) { hit in
             NavigationLink(value: hit.category) {
               LabeledContent {
@@ -106,7 +109,7 @@ struct SearchResultsView: View {
         }
       }
       if !results.trips.isEmpty {
-        Section("여행") {
+        Section(String(localized: "여행", bundle: .module)) {
           ForEach(results.trips) { hit in
             NavigationLink(value: TripFolderRoute(trip: hit.trip)) {
               self.tripRow(hit)
@@ -117,7 +120,7 @@ struct SearchResultsView: View {
       if !results.images.isEmpty {
         let pages = PhotoPages.pages(results.images.map(\.asset))
         let origin = PhotoDetailOrigin(visit: self.visit, section: 0)
-        Section("사진 \(results.images.count)장") {
+        Section(String(localized: "사진 \(results.images.count)장", bundle: .module)) {
           ForEach(Array(results.images.enumerated()), id: \.element.rowID) { index, hit in
             NavigationLink(value: PhotoDetailRoute(pages: pages, index: index, origin: origin)) {
               SearchImageRow(categoryModel: self.categoryModel, hit: hit, calendar: self.model.calendar)
@@ -135,9 +138,12 @@ struct SearchResultsView: View {
     VStack(alignment: .leading, spacing: 4) {
       Text(hit.placeName)
         .lineLimit(1)
-      Text("\(TripPeriodText.text(hit.period, calendar: self.model.calendar)) · 사진 \(hit.trip.assetIDs.count)장")
-        .font(.snap(.subheadline))
-        .foregroundStyle(.secondary)
+      Text(
+        "\(TripPeriodText.text(hit.period, calendar: self.model.calendar)) · 사진 \(hit.trip.assetIDs.count)장",
+        bundle: .module
+      )
+      .font(.snap(.subheadline))
+      .foregroundStyle(.secondary)
     }
   }
 
@@ -148,10 +154,16 @@ struct SearchResultsView: View {
     if showsPending || self.isLimited {
       Section {
         if showsPending {
-          Text("글자를 아직 읽지 않은 \(self.model.pendingTextCount)장은 검색되지 않습니다. iCloud 에만 있는 사진은 기기에 내려받은 뒤 읽습니다.")
+          Text(
+            """
+            글자를 아직 읽지 않은 \(self.model.pendingTextCount)장은 검색되지 않습니다. \
+            iCloud 에만 있는 사진은 기기에 내려받은 뒤 읽습니다.
+            """,
+            bundle: .module
+          )
         }
         if self.isLimited {
-          Text("선택한 사진에서만 찾습니다.")
+          Text("선택한 사진에서만 찾습니다.", bundle: .module)
         }
       }
       .font(.snap(.footnote))
@@ -187,7 +199,7 @@ private struct SearchImageRow: View {
   }
 
   private var dateText: Text {
-    guard let date = self.hit.asset.creationDate else { return Text("날짜 없음") }
+    guard let date = self.hit.asset.creationDate else { return Text("날짜 없음", bundle: .module) }
     return Text(date, format: ReceiptDateText.dayStyle(calendar: self.calendar))
   }
 

@@ -22,6 +22,13 @@ VALID = {
     "ko/description.txt": "설명",
     "ko/support_url.txt": "https://example.com/support/",
     "ko/privacy_url.txt": "https://example.com/privacy/",
+    "en-US/name.txt": "Library - Photo Cleaner",
+    "en-US/subtitle.txt": "Mobile Coupon Reminders",
+    "en-US/keywords.txt": "voucher,receipt,trip",
+    "en-US/promotional_text.txt": "Promotional text",
+    "en-US/description.txt": "Description",
+    "en-US/support_url.txt": "https://example.com/support/en/",
+    "en-US/privacy_url.txt": "https://example.com/privacy/en/",
     "copyright.txt": "2026 Someone",
     "primary_category.txt": "PHOTO_AND_VIDEO",
 }
@@ -36,9 +43,14 @@ class CheckStoreMetadataTests(unittest.TestCase):
             self.write(name, text)
         self.captions = self.tmp / "captions.tsv"
         self.captions.write_text("# 주석\n01-gifticons\t모바일 쿠폰 만료,\t잊기 전에\n", encoding="utf-8")
+        self.captions_en = self.tmp / "captions.en-US.tsv"
+        self.captions_en.write_text("# comment\n01-gifticons\tMobile coupons,\tNever miss an expiry\n", encoding="utf-8")
         self.support = self.tmp / "site/support/index.html"
         self.support.parent.mkdir(parents=True)
         self.support.write_text("<p>쿠폰 만료 알림</p>", encoding="utf-8")
+        self.support_en = self.tmp / "site/support/en/index.html"
+        self.support_en.parent.mkdir(parents=True)
+        self.support_en.write_text("<p>Coupon expiry reminders</p>", encoding="utf-8")
 
     def write(self, name, text):
         path = self.metadata / name
@@ -47,8 +59,11 @@ class CheckStoreMetadataTests(unittest.TestCase):
 
     def run_check(self, argv=None):
         stderr = io.StringIO()
-        argv = argv or [
-            "--metadata", str(self.metadata), "--captions", str(self.captions), "--support", str(self.support)
+        # 빈 목록([])은 레포 기본값으로 돌리는 뜻이라 None 일 때만 지어낸 파일을 쓴다.
+        argv = argv if argv is not None else [
+            "--metadata", str(self.metadata),
+            "--captions", str(self.captions), str(self.captions_en),
+            "--support", str(self.support), str(self.support_en),
         ]
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr):
             status = checker.main(argv)
@@ -131,6 +146,59 @@ class CheckStoreMetadataTests(unittest.TestCase):
     def test_fails_on_missing_support_page(self):
         self.support.unlink()
         self.assert_fails("지원 페이지가 없습니다")
+
+    def test_fails_on_missing_english_file(self):
+        (self.metadata / "en-US/description.txt").unlink()
+        self.assert_fails("en-US/description.txt 가 없거나 비어 있습니다")
+
+    def test_fails_on_english_name_over_30_characters(self):
+        self.write("en-US/name.txt", "a" * 31)
+        self.assert_fails("en-US/name.txt 가 30자를 넘습니다 (31자)")
+
+    def test_fails_on_english_promotional_text_over_170_characters(self):
+        self.write("en-US/promotional_text.txt", "a" * 171)
+        self.assert_fails("en-US/promotional_text.txt 가 170자를 넘습니다")
+
+    def test_fails_on_english_keywords_over_100_bytes(self):
+        self.write("en-US/keywords.txt", ",".join(["voucher"] * 13))  # 7 × 13 + 12 = 103바이트
+        self.assert_fails("en-US/keywords.txt 가 100바이트를 넘습니다 (103바이트, UTF-8)")
+
+    def test_fails_on_gifticon_in_english_metadata_ignoring_case(self):
+        self.write("en-US/description.txt", "Reads GiftiCon expiry dates")
+        self.assert_fails("en-US/description.txt 에 'gifticon' 가 있습니다")
+
+    def test_fails_on_gifticon_in_english_caption_and_support_page(self):
+        self.captions_en.write_text("01-gifticons\tGifticons,\tNever miss an expiry\n", encoding="utf-8")
+        self.support_en.write_text("<p>gifticon</p>", encoding="utf-8")
+        status, stderr = self.run_check()
+        self.assertEqual(status, 1)
+        self.assertIn("captions.en-US.tsv:1 에 'gifticon' 가 있습니다", stderr)
+        self.assertIn("support/en/index.html 에 'gifticon' 가 있습니다", stderr)
+
+    def test_fails_on_english_keyword_repeating_name_or_subtitle_word(self):
+        # 낱말 단위·소문자·끝 s 하나: photos ↔ photo, Reminder ↔ reminders. 3글자 미만 낱말과 부분 문자열(coupons → couponbook)은 겹침이 아니다.
+        self.write("en-US/keywords.txt", "photos,Reminder,couponbook,trip,cleaners app")
+        status, stderr = self.run_check()
+        self.assertEqual(status, 1)
+        self.assertIn("en-US/keywords.txt 항목 'photos' 에 이름·부제 낱말이 있습니다: photo", stderr)
+        self.assertIn("en-US/keywords.txt 항목 'Reminder' 에 이름·부제 낱말이 있습니다: reminder", stderr)
+        self.assertIn("en-US/keywords.txt 항목 'cleaners app' 에 이름·부제 낱말이 있습니다: cleaner", stderr)
+        self.assertNotIn("couponbook", stderr)
+        self.assertNotIn("'trip'", stderr)
+
+    def test_fails_when_english_release_notes_missing_but_korean_present(self):
+        self.write("ko/release_notes.txt", "버그 수정")
+        self.assert_fails("ko/release_notes.txt 가 있는데 en-US/release_notes.txt 가 없습니다")
+
+    def test_passes_with_release_notes_in_every_language(self):
+        self.write("ko/release_notes.txt", "버그 수정")
+        self.write("en-US/release_notes.txt", "Bug fixes")
+        status, stderr = self.run_check()
+        self.assertEqual(status, 0, stderr)
+
+    def test_fails_on_unknown_language_folder(self):
+        self.write("ja/name.txt", "名前")
+        self.assert_fails("검사 목록(LANGUAGES)에 없는 언어 폴더가 있습니다: ja")
 
 
 if __name__ == "__main__":

@@ -32,7 +32,7 @@ public struct CleanupView: View {
     self.contentView
       .scrollEdgeEffectStyle(.hard, for: .bottom) // 아래 삭제 단추와 목록 글자가 겹쳐 읽히지 않게
       .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .navigationTitle("정리 도우미")
+      .navigationTitle(String(localized: "정리 도우미", bundle: .module))
       .snapScreenBackground()
       .toolbar {
         if self.isLoaded {
@@ -83,7 +83,7 @@ public struct CleanupView: View {
           }
         }
         Section {
-          StatusMessageView("정리 후보를 불러오지 못했습니다", symbol: .warning) {
+          StatusMessageView(String(localized: "정리 후보를 불러오지 못했습니다", bundle: .module), symbol: .warning) {
             self.model.retryButtonTapped()
           }
           .listRowBackground(Color.clear)
@@ -140,8 +140,8 @@ public struct CleanupView: View {
         NavigationLink(value: CleanupRoute.captureInbox) {
           Label {
             VStack(alignment: .leading, spacing: 2) {
-              Text("최근 스크린샷")
-              Text("30일 안에 찍은 것을 한 장씩 보관·삭제")
+              Text("최근 스크린샷", bundle: .module)
+              Text("30일 안에 찍은 것을 한 장씩 보관·삭제", bundle: .module)
                 .font(.snap(.footnote))
                 .foregroundStyle(.secondary)
             }
@@ -152,7 +152,7 @@ public struct CleanupView: View {
       }
       if sections.isEmpty {
         Section {
-          StatusMessageView(empty: "정리할 항목이 없어요")
+          StatusMessageView(empty: String(localized: "정리할 항목이 없어요", bundle: .module))
             .listRowBackground(Color.clear)
         }
       }
@@ -161,13 +161,10 @@ public struct CleanupView: View {
       }
       Section {
         if sections.checkingGifticonCount > 0 {
-          CleanupFootnote("확인 중인 기프티콘 \(sections.checkingGifticonCount)장은 만료일을 찾은 뒤 후보가 됩니다.")
+          CleanupFootnote(CleanupText.checkingGifticonsNote(sections.checkingGifticonCount))
         }
         if sections.uncomparedPhotoCount > 0 {
-          CleanupFootnote(
-            "아직 비교하지 않은 사진 \(sections.uncomparedPhotoCount)장은 비교를 마치면 비슷한 사진 묶음에 들 수 있습니다. "
-              + "기기에 작은 버전만 있는 iCloud 사진은 비교하지 못할 수 있습니다."
-          )
+          CleanupFootnote(CleanupText.uncomparedPhotosNote(sections.uncomparedPhotoCount))
         }
         CleanupFootnote(CleanupText.sizeEstimateNote)
       }
@@ -190,7 +187,7 @@ public struct CleanupView: View {
         if section.kind == .expiredGifticons,
            section.candidates.contains(where: { $0.gifticon?.estimatedFields.contains(.expiryDate) == true })
         {
-          Text("추정한 만료일은 기본으로 고르지 않았습니다.")
+          Text("추정한 만료일은 기본으로 고르지 않았습니다.", bundle: .module)
         }
       }
     case .similarPhotos:
@@ -211,7 +208,7 @@ public struct CleanupView: View {
           }
         } footer: {
           if group.id == section.groups.last?.id {
-            Text("묶음마다 가장 큰 사진 한 장은 남김으로 두고 고르지 않았습니다.")
+            Text("묶음마다 가장 큰 사진 한 장은 남김으로 두고 고르지 않았습니다.", bundle: .module)
           }
         }
       }
@@ -228,7 +225,7 @@ extension CleanupView {
     return HStack {
       Text(section.kind.title)
       Spacer()
-      Button(isAllSelected ? "모두 해제" : "모두 선택") {
+      Button(CleanupText.bulkSelectionTitle(isAllSelected: isAllSelected)) {
         self.model.sectionSelectionToggled(section.kind)
       }
       .buttonStyle(.borderless)
@@ -240,7 +237,7 @@ extension CleanupView {
 
   /// 묶음 머리말: 장수와 첫 장 촬영 시각(날짜와 분까지. 초는 줄이 보인다).
   private func groupTitle(_ group: CleanupCandidateGroup) -> String {
-    let count = "\(group.candidates.count)장"
+    let count = String(localized: "\(group.candidates.count)장", bundle: .module)
     guard let date = group.candidates.first?.asset.creationDate else { return count }
     return "\(count) · \(date.formatted(CleanupText.photoGroupTimeStyle(calendar: self.model.calendar)))"
   }
@@ -264,7 +261,9 @@ extension CleanupView {
           .contentShape(.rect)
       }
       .buttonStyle(.borderless)
-      .accessibilityLabel(isSelected ? "선택 해제" : "선택")
+      .accessibilityLabel(
+        isSelected ? Text("선택 해제", bundle: .module) : Text("선택", bundle: .module)
+      )
       .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
         self.checkColumn.frames[candidate.id] = $0
       }
@@ -299,7 +298,7 @@ extension CleanupView {
       ProgressView()
     } else {
       Button(
-        "\(self.model.selectionCount)장 삭제 · 약 \(CleanupText.bytes(self.model.selectionBytes)) 확보",
+        CleanupText.deleteTitle(count: self.model.selectionCount, bytes: self.model.selectionBytes),
         role: .destructive
       ) {
         Task { await self.model.deleteButtonTapped() }
@@ -329,19 +328,22 @@ private struct CleanupCandidateRow: View {
         .photoZoomSource(self.item.asset.id, cornerRadius: 8)
       switch self.item.status {
       case .checking:
-        Text("확인 중")
+        Text("확인 중", bundle: .module)
           .foregroundStyle(.secondary)
         Spacer()
       case let .extracted(info):
         VStack(alignment: .leading, spacing: 4) {
           GifticonFieldText(
-            info.redemptionPlace.map { Text($0) } ?? Text("교환처 모름"),
+            info.redemptionPlace.map { Text($0) } ?? Text("교환처 모름", bundle: .module),
             isKnown: info.redemptionPlace != nil,
             isEstimated: self.item.estimatedFields.contains(.redemptionPlace)
           )
           .font(.snap(.body))
           GifticonFieldText(
-            info.expiryDate.map { GifticonExpiryText.date($0, calendar: self.calendar) } ?? Text("만료일 모름"),
+            info.expiryDate.map { GifticonExpiryText.date($0, calendar: self.calendar) } ?? Text(
+              "만료일 모름",
+              bundle: .module
+            ),
             isKnown: info.expiryDate != nil,
             isEstimated: self.item.estimatedFields.contains(.expiryDate)
           )
@@ -375,7 +377,7 @@ private struct CleanupSimilarPhotoRow: View {
       }
       Spacer()
       if self.candidate.isKept {
-        Text("남김")
+        Text("남김", bundle: .module)
           .font(.snap(.caption, weight: .bold))
           .padding(.horizontal, 8)
           .padding(.vertical, 2)

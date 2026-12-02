@@ -1,0 +1,216 @@
+{
+  "sourceLanguage" : "ko",
+  "strings" : {
+    "%lld개" : {
+      "comment" : "만료 임박 기프티콘 수",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld개"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld coupon"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld coupons"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "7일 안에 만료되는 기프티콘 수와 가장 가까운 D-day" : {
+      "comment" : "위젯 갤러리 설명",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7일 안에 만료되는 기프티콘 수와 가장 가까운 D-day"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coupons expiring within 7 days and the next D-day"
+          }
+        }
+      }
+    },
+    "7일 안에 만료되는 기프티콘이 없어요" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7일 안에 만료되는 기프티콘이 없어요"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No coupons expiring within 7 days"
+          }
+        }
+      }
+    },
+    "7일 안에 없어요" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7일 안에 없어요"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None in 7 days"
+          }
+        }
+      }
+    },
+    "가장 가까운 D-%lld" : {
+      "comment" : "가장 가까운 만료까지 남은 날",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가장 가까운 D-%lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next: D-%lld"
+          }
+        }
+      }
+    },
+    "개" : {
+      "comment" : "원형 잠금 화면 위젯의 숫자 아래 단위. 영어는 단·복수와 상관없는 낱말",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "expiring"
+          }
+        }
+      }
+    },
+    "만료 임박" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만료 임박"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expiring Soon"
+          }
+        }
+      }
+    },
+    "만료 임박 기프티콘" : {
+      "comment" : "위젯 갤러리 이름",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만료 임박 기프티콘"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expiring Coupons"
+          }
+        }
+      }
+    },
+    "앱 열기" : {
+      "comment" : "원형 잠금 화면 위젯, 아주 좁음",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 열기"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open App"
+          }
+        }
+      }
+    },
+    "앱을 열어 주세요" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱을 열어 주세요"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the app"
+          }
+        }
+      }
+    },
+    "오늘 만료" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 만료"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expires today"
+          }
+        }
+      }
+    },
+    "확인 중" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인 중"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

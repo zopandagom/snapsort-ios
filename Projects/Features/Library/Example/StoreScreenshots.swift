@@ -29,7 +29,7 @@ enum StoreScreen: String, CaseIterable {
   case gifticons
   /// 5. 기프티콘 상세(바코드·만료일·교환처). 목록의 미사용 섹션 장들을 넘기는 상세로, 첫 장이다.
   case gifticonDetail
-  /// 6. 검색("제주").
+  /// 6. 검색(데이터 언어의 검색어: ko "제주", en "Honolulu").
   case search
 
   static var current: StoreScreen {
@@ -190,11 +190,12 @@ struct StoreScreenshotRoot: View {
     case .search:
       // 검색 필드를 누르지 않아도 검색어가 있으면 검색 결과가 보인다(`LibraryView` 의 검색 필드 글자는 이 값에 묶여 있다).
       self.library
-        .task { self.searchModel.queryChanged("제주") }
+        .task { self.searchModel.queryChanged(StoreScreenshotData.text.searchQuery) }
     case .gifticons, .gifticonDetail, .trip, .similarPhotos:
       NavigationStack(path: self.$path) {
         Color.clear
-          .navigationTitle("간직함")
+          // 데이터 언어의 앱 이름(ko "간직함", en "Kipsy"). String 판이라 그대로 보인다.
+          .navigationTitle(StoreScreenshotData.text.stackTitle)
           .snapScreenBackground()
           .navigationDestination(for: StoreRoute.self) { route in
             self.destination(route)

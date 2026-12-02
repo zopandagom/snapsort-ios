@@ -118,7 +118,7 @@ struct LibraryModelNotificationSettingsTests {
     // 7일 전 알림(10-22 09:00)이 지났다.
     clock.now = .seoul(2026, 10, 23, hour: 8)
     model.dayChanged()
-    await waitUntil { notification.pendingRequests.map(\.id) == ["expiry.v1.gregorian.20261028.1.0"] }
+    await waitUntil { notification.pendingRequests.map(\.id) == ["expiry.v2.ko.gregorian.20261028.1.0"] }
     #expect(model.hasPlannedReminder)
 
     // 만료일 당일에는 알림이 남지 않는다.

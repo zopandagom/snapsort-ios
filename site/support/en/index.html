@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kipsy Support</title>
+<style>
+  /* 링크색 대비 4.5:1 이상: 밝은 모드 #a8406a(흰 바탕 5.8:1), 어두운 모드 #e98aa8(#1c1c1e 바탕 7.0:1). 처리방침 페이지와 같다 */
+  :root { color-scheme: light dark; --accent: #a8406a; }
+  @media (prefers-color-scheme: dark) { :root { --accent: #e98aa8; } }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; line-height: 1.7; max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+  h2 { font-size: 1.15rem; margin-top: 2.25rem; }
+  .meta { color: GrayText; font-size: 0.9rem; }
+  .summary { border-left: 4px solid var(--accent); padding: 0.25rem 1rem; margin: 1.5rem 0; }
+  a { color: var(--accent); }
+  li { margin: 0.35rem 0; }
+</style>
+</head>
+<body>
+<p class="meta"><a href="../" hreflang="ko" lang="ko">한국어</a></p>
+<h1>Kipsy Support</h1>
+<p class="meta">Help for Kipsy, the app that sorts your photo library automatically on your device and reminds you when mobile coupons are about to expire.</p>
+
+<div class="summary">
+  <p>Please check the frequently asked questions below first. If they don't solve your problem, let us know with a <a href="https://github.com/zopandagom/snapsort-ios/issues">GitHub issue</a> (see "Contact" at the bottom).</p>
+</div>
+
+<h2>Are my photos sent to a server?</h2>
+<p>No. Kipsy never sends your photos off your device, and text read from your photos never leaves your device except for an address you tap to open in the Maps app. The developer runs no servers, and there are no accounts, ads, analytics tools, or tracking. To show trip place names and maps, only rounded, approximate coordinates of the locations recorded in your photos and your language and region settings are sent to Apple's map service, and when you move the map, that area's map is requested from Apple. See the <a href="../../privacy/en/">privacy policy</a> for details.</p>
+
+<h2>Sorting takes a long time</h2>
+<p>At first, every image in your library has to be read, so it takes time depending on the size of your library, and the library screen shows the progress. If you close the app and open it again, sorting picks up where it left off. If you see the "Keep Going in Background" button on the card while sorting, tap it and sorting continues even after you go to the Home Screen. The app may also keep sorting in the background at times the system decides.</p>
+
+<h2>A coupon's expiry date or where to redeem it is wrong / missing</h2>
+<p>The expiry date and where to redeem are found by reading the text in the image, so they may be wrong or not found. Always check the expiry date on the original image before using a coupon. If a format is often read wrong, let us know with a GitHub issue. Issues are a public board that anyone can see, so <strong>do not post images, coupon numbers, or barcodes</strong>; describe what it looks like in words instead (for example, how the expiry date is written).</p>
+
+<h2>I'm not getting expiry reminders</h2>
+<p>Reminders are notifications scheduled on your device for 9 AM, 7 days and 1 day before a coupon expires. Coupons whose expiry date wasn't found, or that you marked as "Used", get no reminders. If you haven't decided on notification permission yet, tap "Get Expiry Reminders" on the library screen. If you didn't allow notifications, tap "Turn On Notifications in Settings" on the library screen, or turn on notifications for Kipsy in the Settings app.</p>
+
+<h2>I allowed access to only some photos</h2>
+<p>If you allow access to only some photos, Kipsy sorts and cleans up only within the photos you chose. Tap "Select More Photos" on the library screen to add more photos, or change Kipsy's photo access in the Settings app to allow all photos.</p>
+
+<h2>I want to recover photos deleted with Cleanup</h2>
+<p>Cleanup deletes photos only when you allow it in the system confirmation dialog. Deleted photos stay in "Recently Deleted" in the Photos app for 30 days, so you can recover them from there.</p>
+
+<h2>What happens if I delete the app?</h2>
+<p>Sorting results are stored only on your device, so they are deleted with the app. The photos in your photo library are not deleted. If you install the app again, it sorts your library again from the start.</p>
+
+<h2>Contact</h2>
+<p>Please report bugs or suggestions with a <a href="https://github.com/zopandagom/snapsort-ios/issues">GitHub issue</a> (a GitHub account is required). Issues are a public board, so <strong>do not post photos, coupon numbers, or personal information such as addresses, phone numbers, or account numbers</strong>.</p>
+
+<h2>This page</h2>
+<p>This support page is published with GitHub Pages. When you open this page in a web browser, your browser connects to GitHub, and connection information (such as your IP address) is handled by GitHub under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>. The app sends no information, and the developer receives no access logs.</p>
+</body>
+</html>

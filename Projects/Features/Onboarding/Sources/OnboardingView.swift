@@ -41,10 +41,10 @@ public struct OnboardingView: View {
     case .denied:
       StatusScreen(
         symbol: .lock,
-        title: "사진 접근 권한이 필요해요",
-        message: "설정 앱에서 사진 접근을 허용해 주세요. 일부 사진만 허용해도 돼요."
+        title: String(localized: "사진 접근 권한이 필요해요", bundle: .module),
+        message: String(localized: "설정 앱에서 사진 접근을 허용해 주세요. 일부 사진만 허용해도 돼요.", bundle: .module)
       ) {
-        Button("설정 열기") {
+        Button(String(localized: "설정 열기", bundle: .module)) {
           if let url = URL(string: UIApplication.openSettingsURLString) {
             self.openURL(url)
           }
@@ -55,8 +55,11 @@ public struct OnboardingView: View {
       // 사용자가 이 앱 설정에서 바꿀 수 없는 상태라 설정 버튼 없이 이유만 알린다.
       StatusScreen(
         symbol: .lock,
-        title: "사진 접근이 제한되어 있어요",
-        message: "스크린 타임이나 기기 관리 설정이 이 기기의 사진 접근을 막고 있어요. 이 설정은 앱에서 바꿀 수 없으니, 기기를 관리하는 분께 문의해 주세요."
+        title: String(localized: "사진 접근이 제한되어 있어요", bundle: .module),
+        message: String(
+          localized: "스크린 타임이나 기기 관리 설정이 이 기기의 사진 접근을 막고 있어요. 이 설정은 앱에서 바꿀 수 없으니, 기기를 관리하는 분께 문의해 주세요.",
+          bundle: .module
+        )
       ) {
         EmptyView()
       }
@@ -79,7 +82,7 @@ public struct OnboardingView: View {
           .opacity(self.hasStartedIntro ? 1 : 0)
           .animation(self.introAnimation(.mark), value: self.hasStartedIntro)
 
-        Text("사진 보관함, 알아서 정리해 드릴게요")
+        Text("사진 보관함, 알아서 정리해 드릴게요", bundle: .module)
           .font(.snap(.largeTitle, weight: .extraBold))
           .accessibilityAddTraits(.isHeader)
           .modifier(self.rise(.title))
@@ -124,9 +127,21 @@ public struct OnboardingView: View {
   }
 
   private static let features: [Feature] = [
-    Feature(icon: .glyph(.grid), title: "알아서 나눠요", message: "기프티콘·영수증·캡처·여행 사진을 자동으로"),
-    Feature(icon: .symbol(.bellBadge), title: "만료 전에 알려요", message: "기프티콘 만료일을 알림과 위젯으로"),
-    Feature(icon: .symbol(.sparkles), title: "깔끔하게 비워요", message: "비슷한 사진·지난 기프티콘 정리"),
+    Feature(
+      icon: .glyph(.grid),
+      title: String(localized: "알아서 나눠요", bundle: .module),
+      message: String(localized: "기프티콘·영수증·캡처·여행 사진을 자동으로", bundle: .module)
+    ),
+    Feature(
+      icon: .symbol(.bellBadge),
+      title: String(localized: "만료 전에 알려요", bundle: .module),
+      message: String(localized: "기프티콘 만료일을 알림과 위젯으로", bundle: .module)
+    ),
+    Feature(
+      icon: .symbol(.sparkles),
+      title: String(localized: "깔끔하게 비워요", bundle: .module),
+      message: String(localized: "비슷한 사진·지난 기프티콘 정리", bundle: .module)
+    ),
   ]
 
   @ViewBuilder
@@ -134,15 +149,20 @@ public struct OnboardingView: View {
     // 위치 좌표·주소 넘기기 예외까지 실제 데이터 흐름과 같게 적는다(ARCHITECTURE §4 위치·지도).
     FeatureRow(
       icon: .symbol(.lockShield),
-      title: "사진과 사진 속 글자는 이 기기 안에서만 분석하고 밖으로 보내지 않아요.",
-      message: "여행 장소 이름을 찾고 지도를 보여 주려고 여행지의 대략적인 위치 좌표와 언어·지역 설정만 "
-        + "Apple 지도 서비스로 가고(지도를 움직이면 그 영역도), "
-        + "주소를 눌러 지도 앱을 열 때만 그 주소를 지도 앱에 넘겨요."
+      title: String(localized: "사진과 사진 속 글자는 이 기기 안에서만 분석하고 밖으로 보내지 않아요.", bundle: .module),
+      message: String(
+        localized: """
+        여행 장소 이름을 찾고 지도를 보여 주려고 여행지의 대략적인 위치 좌표와 언어·지역 설정만 \
+        Apple 지도 서비스로 가고(지도를 움직이면 그 영역도), \
+        주소를 눌러 지도 앱을 열 때만 그 주소를 지도 앱에 넘겨요.
+        """,
+        bundle: .module
+      )
     )
 
     PrivacyPolicyLink()
 
-    Text("곧 뜨는 권한 창에서 일부 사진만 허용하면 고른 사진만 정리해요.")
+    Text("곧 뜨는 권한 창에서 일부 사진만 허용하면 고른 사진만 정리해요.", bundle: .module)
       .font(.snap(.footnote))
       .foregroundStyle(.secondary)
   }
@@ -153,7 +173,7 @@ public struct OnboardingView: View {
     let button = Button {
       Task { await self.model.startButtonTapped() }
     } label: {
-      Text("정리 시작하기")
+      Text("정리 시작하기", bundle: .module)
         .frame(maxWidth: .infinity)
     }
     .buttonStyle(.snapPrimary)
