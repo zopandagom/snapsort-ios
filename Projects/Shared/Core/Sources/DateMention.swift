@@ -74,7 +74,7 @@ struct DateMention {
     try self.$order.withValue(Order(locale: calendar.locale), operation: body)
   }
 
-  /// 원문에서 날짜 모양을 찾는다. 적힌 순서이고 서로 겹치지 않는다(같은 자리에서 시작하면 긴 것).
+  /// 원문에서 날짜 모양을 찾는다. 적힌 순서이고 서로 겹치지 않는다(겹치면 연도를 읽은 것, 앞에서 시작한 것, 긴 것 순, `isBefore`).
   /// - 연도가 앞인 숫자 날짜("2026.12.31", "26-12-31", "2026. 12. 31", "2026년 12월 31일")와 "12월 31일".
   /// - 연도가 끝인 숫자 날짜("12/31/2026", "31.12.2026"). 월·일 중 하나로만 읽히면 그것, 둘 다 되면 `order` 다.
   /// - 영문 월 이름 날짜("Dec 31, 2026", "December 31st 2026", "Dec 31", "31 Dec 2026", "31st December", "2026 Dec 31").
@@ -94,8 +94,12 @@ struct DateMention {
     return result.sorted { $0.match.range.lowerBound < $1.match.range.lowerBound }
   }
 
-  /// 앞에서 시작한 것, 같으면 긴 것이 먼저다.
+  /// 겹치는 후보 중 남길 순서: 연도를 읽은 것, 앞에서 시작한 것, 긴 것 순이다.
+  /// 연도를 먼저 보는 것은 앞 숫자가 일·월 모양으로 잘못 붙은 후보("$25 Dec 31, 2026" 의 "25 Dec")가 진짜 날짜를 가리지 않게 하려는 것이다.
   private static func isBefore(_ lhs: DateMention, _ rhs: DateMention) -> Bool {
+    if (lhs.year == nil) != (rhs.year == nil) {
+      return lhs.year != nil
+    }
     let (left, right) = (lhs.match.range, rhs.match.range)
     return left.lowerBound != right.lowerBound ? left.lowerBound < right.lowerBound : left.upperBound > right.upperBound
   }
@@ -247,7 +251,7 @@ struct DateMention {
         let output = match.output
         guard self.isEnglishDateStart(match.range, in: text),
               let month = output[shape.month].substring.flatMap(self.englishMonthNumber),
-              let day = self.number(output[shape.day])
+              let day = self.number(output[shape.day]), (1 ... 31).contains(day)
         else { return nil }
         return DateMention(match: match, year: self.number(output[shape.year]), month: month, day: day)
       }
