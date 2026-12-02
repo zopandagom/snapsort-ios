@@ -11,10 +11,72 @@ import PhotoStoreTesting
 /// 스토어 스크린샷 시나리오(`ExampleScenario.storeScreenshots`)의 데이터. 기존 데모(`PreviewPhotos` 등, 실제 브랜드 이름이 든 것)와
 /// 섞지 않으려고 식별자(`store-…`)·값을 모두 따로 둔다. 교환처·가게·상품·번호·문장은 모두 지어낸 값이고, 여행 좌표는 공공 명소 부근의
 /// 데모 값일 뿐 실제 사람의 위치가 아니다. 주소·전화·송장·계좌 형식의 글자는 쓰지 않는다(docs/CONVENTIONS.md §4 스토어 스크린샷 데이터).
-/// 실행일과 무관하게 같은 화면이 나오도록 "지금"은 2026-11-03 09:41(서울)로 고정하고, 달력은 그레고리력·서울 시간대·한국어다.
+/// 실행일과 무관하게 같은 화면이 나오도록 "지금"은 2026-11-03 09:41(데이터 시간대)로 고정하고, 달력은 그레고리력이다.
+/// 데이터 언어(`language`)는 Example 번들이 고른 언어로 정한다(앱의 폴백과 같다: ko 면 한국어, 그 밖은 영어).
+/// ko 는 서울 시간대·ko_KR·한국풍 가상 이름·한국 지명, en 은 로스앤젤레스 시간대·en_US·미국풍 가상 이름·실제 미국 지명이다
+/// (영어 표는 `StoreScreenshotData+English.swift`).
 enum StoreScreenshotData {
-  static let timeZone = TimeZone(identifier: "Asia/Seoul") ?? TimeZone(secondsFromGMT: 9 * 3600) ?? .current
-  static let locale = Locale(identifier: "ko_KR")
+  enum Language {
+    case korean, english
+
+    /// 그림 글자의 글꼴 언어.
+    var code: String {
+      switch self {
+      case .korean: "ko"
+      case .english: "en"
+      }
+    }
+  }
+
+  static let language: Language = Bundle.main.preferredLocalizations.first == "ko" ? .korean : .english
+
+  static let timeZone: TimeZone = switch StoreScreenshotData.language {
+  case .korean: .init(identifier: "Asia/Seoul") ?? TimeZone(secondsFromGMT: 9 * 3600) ?? .current
+  case .english: .init(identifier: "America/Los_Angeles") ?? TimeZone(secondsFromGMT: -8 * 3600) ?? .current
+  }
+
+  static let locale: Locale = switch StoreScreenshotData.language {
+  case .korean: .init(identifier: "ko_KR")
+  case .english: .init(identifier: "en_US")
+  }
+
+  /// 그림·검색어·스택 제목 같은 언어별 고정 글자.
+  struct Copy: Sendable {
+    let expiryText: @Sendable (LocalDate) -> String
+    let receiptTitle: String
+    let receiptTotal: String
+    let receiptThanks: String
+    let receiptTotalLine: @Sendable (String) -> String
+    let searchQuery: String
+    let stackTitle: String
+    /// 쇼핑 그림의 상품 이름(색 순서와 같다)과 가격.
+    let shoppingProducts: [String]
+    let shoppingPrices: [String]
+    /// 대화 그림의 말풍선(내 말인지, 글자).
+    let chatMessages: [(isMine: Bool, text: String)]
+  }
+
+  static let text: Copy = switch StoreScreenshotData.language {
+  case .korean: StoreScreenshotData.koreanText
+  case .english: StoreScreenshotData.englishText
+  }
+
+  static let koreanText = Copy(
+    expiryText: { String(format: "유효기간 %04d.%02d.%02d", $0.year, $0.month, $0.day) },
+    receiptTitle: "영수증",
+    receiptTotal: "합계",
+    receiptThanks: "감사합니다",
+    receiptTotalLine: { "합계 \($0)" },
+    searchQuery: "제주",
+    stackTitle: "간직함",
+    shoppingProducts: ["니트 가디건", "캔버스 가방", "머그컵", "운동화", "목도리", "텀블러"],
+    shoppingPrices: ["29,000원", "18,500원", "9,900원", "54,000원", "21,000원", "15,800원"],
+    chatMessages: [
+      (false, "주말에 시간 괜찮아?"), (true, "응 토요일 좋아"), (false, "그럼 열두 시에 보자"),
+      (true, "좋아, 점심 같이 먹자"), (false, "사진 나중에 보내 줄게"), (true, "고마워!"),
+      (false, "도착하면 연락해"), (true, "곧 출발해"),
+    ]
+  )
   static let calendar: Calendar = {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = StoreScreenshotData.timeZone
@@ -57,8 +119,14 @@ enum StoreScreenshotData {
   /// 바코드 대역이 이미지 너비 - 이 값으로 장을 찾는다.
   static let gifticonBaseWidth = 900
 
-  /// 줄 순서가 식별자 번호다. 0번이 상세(3번 화면)에 보인다. 7번은 사용함, 8번은 만료됨(정리 후보).
-  static let gifticons: [GifticonDemo] = [
+  /// 줄 순서가 식별자 번호다. 0번이 상세(5번 화면)에 보인다. 7번은 사용함, 8번은 만료됨(정리 후보).
+  static let gifticons: [GifticonDemo] = switch StoreScreenshotData.language {
+  case .korean: StoreScreenshotData.koreanGifticons
+  case .english: StoreScreenshotData.englishGifticons
+  }
+
+  /// 한국어 데이터의 기프티콘. 영어 데이터는 같은 도형·색·D-day 에 이름만 바꾼다.
+  static let koreanGifticons: [GifticonDemo] = [
     GifticonDemo(
       place: "달무리커피",
       product: "아메리카노",
@@ -187,7 +255,7 @@ enum StoreScreenshotData {
         shape: demo.shape,
         color: demo.color,
         barcodeText: self.barcodePayload(index),
-        expiryText: String(format: "유효기간 %04d.%02d.%02d", expiry.year, expiry.month, expiry.day)
+        expiryText: self.text.expiryText(expiry)
       ),
       width: self.gifticonBaseWidth + index
     )
