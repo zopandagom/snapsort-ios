@@ -110,9 +110,10 @@ extension GifticonExtractor {
   /// 줄 맨 앞이 이어짐 표시와 날짜 모양이면 이어짐 판정(`finished`·`confirmedExpiry` 가 쓴다). 표시가 없거나 날짜 모양이 아니면 nil.
   /// - 기간 표시(물결표·영문 잇는 말): `rangeEnd` 가 고르는 끝 날짜(`rangeEndMentionIndex`) 뒤 줄 끝까지(`textAfterRangeEnd`)가
   ///   기간 끝 말뿐이면 `.readable`. 그 사이에 다른 날짜나 글이 있으면("~ 2027.01.31까지 연장 신청 가능",
-  ///   "~ 2027.03.31 (취소 2027.01.07까지)") `.unread`. 영문 날짜처럼 날짜로 읽지 못하면 `.readable` 로 넘겨 받는 쪽이 비운다.
+  ///   "~ 2027.03.31 (취소 2027.01.07까지)") `.unread`. 날짜로 읽지 못하는 날짜 모양("Dec 2026" 처럼 일이 없는 영문 날짜)이면 `.readable` 로 넘겨 받는
+  /// 쪽이 비운다.
   /// - 줄표: 글머리표로도 쓰여 날짜 표기뿐이어야 이어짐이다. 날짜로 읽은 것이 있으면 기간 표시와 같은 방법(같은 시각 판정)으로
-  ///   끝 날짜 뒤를 보고, `년월일시분` 밖 글자가 남으면 nil(글머리표 안내문, "- 2027.01.31 pm25"). 날짜로 읽은 것이 없으면(영문 날짜)
+  ///   끝 날짜 뒤를 보고, `년월일시분` 밖 글자가 남으면 nil(글머리표 안내문, "- 2027.01.31 pm25"). 날짜로 읽은 것이 없으면("Dec 2026" 같은 읽지 못하는 날짜 모양)
   ///   `wordsAroundDate` 로 넓게 본다(이어짐이면 받는 쪽이 끝을 못 읽어 비우므로 넓게 받는 쪽이 안전하다).
   /// - Parameter base: 연도를 생략한 날짜의 기준(받는 쪽 `rangeEnd` 와 같은 값).
   static func leadingContinuation(_ text: String, base: LocalDate?) -> LeadingContinuation? {
@@ -190,7 +191,8 @@ extension GifticonExtractor {
   /// 줄표 뒤 텍스트에서 날짜 표기에 붙는 말을 지운 글(공백 없이 소문자): 줄 맨 끝 어미·기간 끝 말(`removingRangeEndWords`),
   /// 요일 괄호, 숫자·점과 붙은 영문 월 이름, 숫자 뒤 서수(st·nd·rd·th), 숫자와 붙은 am·pm, 시각 말(자정·정오·오전·오후·midnight·noon).
   /// 남은 글자가 `년월일시분` 밖이면 날짜 표기뿐이 아니다("game" 의 "am" 은 숫자와 붙지 않아 글자다).
-  /// 시각을 패턴 없이 넓게 지우므로 영문 날짜 줄(날짜로 읽은 것이 없을 때, `leadingContinuation`)에서만 쓴다.
+  /// 시각을 패턴 없이 넓게 지우므로 날짜로 읽지 못하는 날짜 모양 줄("Dec 2026", 모호해 읽지 않은 "31/12/26". 날짜로 읽은 것이 없을 때, `leadingContinuation`)에서만
+  /// 쓴다.
   static func wordsAroundDate(_ text: some StringProtocol) -> String {
     var source = self.removingRangeEndWords(self.compact(text).lowercased()).replacing(#/\([^)]{1,3}\)/#, with: "")
     for timeWord in ["자정", "정오", "오전", "오후", "midnight", "noon"] {

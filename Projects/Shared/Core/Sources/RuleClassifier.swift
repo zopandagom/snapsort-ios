@@ -6,7 +6,7 @@ public enum RuleClassifier {
   /// - 정보형: 해당 라벨이 라벨만으로 정하는 기준(`labelOnlyMinimumConfidence`) 이상이거나 OCR 텍스트에 키워드가 기준 개수 이상 있으면.
   ///   그 기준에 못 미치는 라벨은 키워드 하나로 센다(영수증 라벨은 늘 그렇다). 문서는 라벨에 더해 OCR 글자가 기준 이상이어야 한다.
   ///   기프티콘은 쿠폰 번호만 있는 줄(`couponNumberPattern`)도 키워드 하나로 센다.
-  ///   대화 캡처는 말풍선 시각 줄로도 판단한다.
+  ///   대화 캡처는 말풍선 시각 줄로도 판단한다(한국어 "오후 3:12", 영어 "3:12 PM". 영어는 더 많은 줄이 필요하다).
   /// - 사진형: 스크린샷이 아닐 때만 라벨로 판단한다. 화면에 보이던 음식·인물은 사진형으로 묶지 않는다.
   ///   남이 보낸 스크린샷을 저장한 이미지처럼 메타데이터로는 모르는 경우를 위해 `screenshot` 라벨도 스크린샷으로 본다.
   ///   카테고리별 신뢰도 기준을 넘는 라벨만 쓰고, 그림(`drawingLabels`)이면 붙이지 않으며, 인물이 있으면 풍경은 붙이지 않는다.
@@ -86,14 +86,25 @@ public enum RuleClassifier {
     return matchCount + labelMatches + extraMatches >= rule.minimumKeywordMatches
   }
 
+  /// 한국어 말풍선 시각 줄이나 영어 말풍선 시각 줄 중 하나가 대화 캡처 조건(`isChat(minutes:minimumLines:)`)에 맞으면 대화 캡처다.
+  /// 두 언어의 시각은 따로 센다(한 화면은 대개 한 언어이고, 영어 시각은 더 많은 줄이 필요하다).
+  private static func isChat(normalizedLines: [String]) -> Bool {
+    let korean = ClassificationRules.chatTimestampPattern
+    let english = ClassificationRules.englishChatTimestampPattern
+    let koreanMinutes = normalizedLines.compactMap { line in
+      line.wholeMatch(of: korean) != nil ? self.minutesOfDay(timestampLine: line) : nil
+    }
+    let englishMinutes = normalizedLines.compactMap { line in
+      line.wholeMatch(of: english) != nil ? self.minutesOfDay(englishTimestampLine: line) : nil
+    }
+    return self.isChat(minutes: koreanMinutes, minimumLines: ClassificationRules.minimumChatTimestampLines)
+      || self.isChat(minutes: englishMinutes, minimumLines: ClassificationRules.minimumEnglishChatTimestampLines)
+  }
+
   /// 말풍선 시각 줄이 기준 이상이고, 이웃한 시각끼리 늘거나 같은 쌍이 줄어드는 쌍보다 많으면 대화 캡처다.
   /// OCR 이 좌우 말풍선의 줄 순서를 조금 섞어 읽어도 대체로 오름차순이면 인정한다. 자정을 넘긴 쌍은 늘어난 쌍으로 센다.
-  private static func isChat(normalizedLines: [String]) -> Bool {
-    let pattern = ClassificationRules.chatTimestampPattern
-    let minutes = normalizedLines.compactMap { line in
-      line.wholeMatch(of: pattern) != nil ? self.minutesOfDay(timestampLine: line) : nil
-    }
-    guard minutes.count >= ClassificationRules.minimumChatTimestampLines else { return false }
+  private static func isChat(minutes: [Int], minimumLines: Int) -> Bool {
+    guard minutes.count >= minimumLines else { return false }
     let rising = zip(minutes, minutes.dropFirst()).count { $0 <= $1 || self.crossesMidnight(from: $0, to: $1) }
     return rising > minutes.count - 1 - rising
   }
@@ -111,11 +122,23 @@ public enum RuleClassifier {
     let isAfternoon = line[marker] == "오후"
     return (hour % 12 + (isAfternoon ? 12 : 0)) * 60 + minute
   }
+
+  /// `englishChatTimestampPattern` 에 맞는 줄("3:12pm", "11:05a.m.")의 자정부터 분.
+  private static func minutesOfDay(englishTimestampLine line: String) -> Int? {
+    let parts = line.split(separator: ":", maxSplits: 1)
+    guard parts.count == 2, let hour = Int(parts[0]), let minute = Int(parts[1].prefix(2)),
+          let marker = parts[1].dropFirst(2).first
+    else { return nil }
+    return (hour % 12 + (marker == "p" ? 12 : 0)) * 60 + minute
+  }
 }
 
 /// 키워드를 찾을 OCR 줄 하나. 공백을 지운 글자와 공백이 있던 자리를 함께 둔다.
 /// OCR 이 "교 환 처", "유효 기간"처럼 띄워 읽어도 키워드를 찾되, "몇 시까지 도착해"의 "지도"처럼
 /// 앞 단어 중간에서 시작해 공백을 넘어 걸린 것은 인정하지 않는다.
+/// 영문 키워드(ASCII 만으로 된 것)는 앞뒤가 낱말 경계(줄 끝, 공백, 글자·숫자 아닌 것)여야 한다("bitmap" 의 "map" 은 아니다).
+/// 끝은 복수형 "s" 하나를 건너뛰어도 된다("receipts").
+/// 한국어 키워드는 붙여 쓴 합성어("내쿠폰함")에서도 찾도록 경계를 보지 않는다.
 struct KeywordLine {
   private let characters: [Character]
   /// 바로 앞에 공백이 있던 글자의 위치.
@@ -136,12 +159,29 @@ struct KeywordLine {
   }
 
   func contains(_ keyword: String) -> Bool {
+    let isEnglish = keyword.allSatisfy(\.isASCII)
     let keyword = Array(keyword)
     guard !keyword.isEmpty, keyword.count <= self.characters.count else { return false }
     return (0 ... (self.characters.count - keyword.count)).contains { start in
       self.characters[start ..< start + keyword.count].elementsEqual(keyword)
         && self.isAligned(start: start, length: keyword.count)
+        && (!isEnglish || self.isWordBoundary(at: start) && self.isWordEnd(at: start + keyword.count))
     }
+  }
+
+  /// 영문 키워드가 `index` 에서 끝나도 되는지: 낱말 경계이거나, 복수형 "s" 하나 뒤가 낱말 경계다("Your receipts", "Gift Cards").
+  private func isWordEnd(at index: Int) -> Bool {
+    self.isWordBoundary(at: index)
+      || index < self.characters.count && self.characters[index] == "s" && !self.spaceBefore.contains(index)
+      && self.isWordBoundary(at: index + 1)
+  }
+
+  /// `index` 앞 글자와 `index` 글자 사이가 낱말 경계인지: 줄 끝이거나, 공백이 있었거나, 한쪽이 글자·숫자가 아니다.
+  /// 가리기(`scripts/mask-samples.py`)가 남기지 않은 글자는 `○`(글자·숫자 아님)가 되므로, 원문에서 경계였던 키워드는 가린 뒤에도 경계다.
+  private func isWordBoundary(at index: Int) -> Bool {
+    guard index > 0, index < self.characters.count, !self.spaceBefore.contains(index) else { return true }
+    let isWord = { (character: Character) in character.isLetter || character.isNumber }
+    return !isWord(self.characters[index - 1]) || !isWord(self.characters[index])
   }
 
   /// 공백을 넘지 않거나, 단어 시작에서 시작하면 인정한다.

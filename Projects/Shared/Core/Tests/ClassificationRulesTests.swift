@@ -9,4 +9,14 @@ struct ClassificationRulesTests {
       #expect(ClassificationRules.normalize(keyword) == keyword, "\(rule.category) 키워드 \"\(keyword)\"")
     }
   }
+
+  /// 한 키워드가 같은 규칙의 다른 키워드를 품으면 그 낱말 하나가 둘로 세져 기준 개수를 혼자 채운다.
+  @Test("한 규칙의 키워드는 서로를 품지 않는다", arguments: ClassificationRules.informationRules)
+  func keywordsDoNotContainEachOther(rule: ClassificationRules.InformationRule) {
+    for keyword in rule.keywords {
+      for other in rule.keywords where other != keyword {
+        #expect(!keyword.contains(other), "\(rule.category) 키워드 \"\(keyword)\" 가 \"\(other)\" 를 품는다")
+      }
+    }
+  }
 }

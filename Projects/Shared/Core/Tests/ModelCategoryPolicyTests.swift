@@ -34,6 +34,21 @@ struct ModelCategoryPolicyTests {
     #expect(ModelCategoryPolicy.accepted([.receipt], textLines: [line("Order summary"), line(text)]) == [.receipt])
   }
 
+  @Test("영어 말풍선 시각은 두 줄 이상일 때만 대화 근거가 된다")
+  func acceptsChatWithEnglishTimestampLines() {
+    let two = [line("Are we still on?"), line("3:12 PM"), line("3:15 PM")]
+    let one = [line("Boarding"), line("9:50 AM")]
+
+    #expect(ModelCategoryPolicy.accepted([.chat], textLines: two) == [.chat])
+    #expect(ModelCategoryPolicy.accepted([.chat], textLines: one).isEmpty)
+  }
+
+  @Test("영어 키워드 하나도 모델 제안의 근거가 된다")
+  func acceptsEnglishKeyword() {
+    #expect(ModelCategoryPolicy.accepted([.map], textLines: [line("Directions")]) == [.map])
+    #expect(ModelCategoryPolicy.accepted([.map], textLines: [line("bitmap")]).isEmpty)
+  }
+
   @Test("대화는 말풍선 시각 줄이 하나 이상일 때만 더한다")
   func acceptsChatWithTimestampLine() {
     let timestamp = [line("내일 몇 시에 볼까"), line("오후 3:12")]

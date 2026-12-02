@@ -40,9 +40,9 @@ struct GifticonModelFillTests {
   @Test(
     "만료 단서 뒤 날짜가 가장 늦으면 받는다(영문 단서)",
     arguments: [
-      ("Valid until 2026.12.31", "2026.12.31"),
-      ("Expires: 2026-12-31", "2026-12-31"),
-      ("EXP 2026/12/31 23:59", "2026/12/31 23:59"),
+      ("Valid 2026.12.31", "2026.12.31"),
+      ("Coupon expires: 2026-12-31", "2026-12-31"),
+      ("Use until 2026/12/31 23:59", "2026/12/31 23:59"),
       ("만료 2026.12.31", "2026.12.31"),
       ("기한 2026년 12월 31일", "2026년 12월 31일"),
     ]
@@ -63,7 +63,7 @@ struct GifticonModelFillTests {
 
   @Test("단서만 있는 윗줄 아래의 날짜를 받는다")
   func acceptsDateBelowClueLine() {
-    let lines = [line("Valid until", y: 0.5), line("2026.12.31", y: 0.55)]
+    let lines = [line("Valid", y: 0.5), line("2026.12.31", y: 0.55)]
 
     #expect(fillExpiry("2026.12.31", lines) == day(2026, 12, 31))
   }
@@ -150,7 +150,7 @@ struct GifticonModelFillTests {
     #expect(fillExpiry("2026.01.01", lines) == nil)
   }
 
-  @Test("원문에 읽지 못한 영문 월 날짜가 있으면 받지 않는다")
+  @Test("원문에 더 늦은 영문 월 날짜가 있으면 받지 않는다")
   func rejectsWhenEnglishMonthDateExists() {
     #expect(fillExpiry("2026.11.30", [line("만료 2026.11.30", y: 0.5), line("Valid Dec 31, 2026", y: 0.7)]) == nil)
   }
@@ -165,7 +165,7 @@ struct GifticonModelFillTests {
     #expect(fillExpiry("2026.11.30", [line("만료 2026.11.30", y: 0.5), line("12월 말까지", y: 0.7)]) == nil)
   }
 
-  @Test("한글에 붙은 영문 월 날짜도 읽지 못한 날짜로 본다")
+  @Test("한글에 붙은 영문 월 날짜도 날짜로 본다")
   func rejectsWhenEnglishMonthFollowsHangul() {
     #expect(fillExpiry("2026.11.30", [line("만료 2026.11.30", y: 0.5), line("유효Dec 31, 2026", y: 0.7)]) == nil)
   }
@@ -218,7 +218,7 @@ struct GifticonModelFillTests {
     #expect(extract(lines).expiryDate == nil)
     #expect(fillExpiry("2026.12.31", lines) == nil)
 
-    let notice = [line("유효기간 별도 안내", y: 0.5), line("Valid until 2026.12.31", y: 0.7)]
+    let notice = [line("유효기간 별도 안내", y: 0.5), line("Valid 2026.12.31", y: 0.7)]
     #expect(extract(notice).expiryDate == nil)
     #expect(fillExpiry("2026.12.31", notice) == nil)
   }

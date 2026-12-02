@@ -196,7 +196,7 @@ struct IndexingClientImplModelTests {
 // 모델 보강 테스트(IndexingClientImplModelTests·IndexingClientImplModelFillTests·IndexingClientImplModelFailureTests) 공통 준비.
 
 /// 교환처 라벨과 키워드 두 개로 규칙이 기프티콘·교환처를 찾고, 만료일은 규칙 라벨이 아닌 영문 단서 뒤에 있어 모델로만 채우는 줄.
-let modelFillText = ["교환처 카페", "모바일 상품권", "Valid until 2026.12.31"]
+let modelFillText = ["교환처 카페", "모바일 상품권", "Valid 2026.12.31"]
 /// `modelFillText` 의 규칙 추출 값.
 let modelFillRules = GifticonInfo(expiryDate: nil, redemptionPlace: "카페")
 /// `modelFillText` 를 `modelExpiryAnswer` 로 보강한 값. 만료일은 모델이 채웠다.
@@ -210,7 +210,7 @@ let modelExpiryAnswer = GifticonModelAnswer(expiryText: "2026.12.31", redemption
 /// 옛 보강 버전으로 받은 모델 값이 남은 추출 값(`.stale` 행).
 let staleModelGifticon = GifticonInfo(expiryDate: LocalDate(year: 2030, month: 1, day: 1), redemptionPlace: "카페")
 /// 기프티콘 키워드가 하나뿐이라 규칙은 기타로 두고, 모델이 기프티콘을 제안하면 근거(키워드 하나)가 있는 줄.
-let modelOnlyGifticonText = ["상품권 5,000원", "Valid until 2026.12.31"]
+let modelOnlyGifticonText = ["상품권 5,000원", "Valid 2026.12.31"]
 /// 영수증 키워드가 하나뿐이라 규칙은 기타로 두는 줄.
 let otherOnlyText = ["영수증 정리"]
 

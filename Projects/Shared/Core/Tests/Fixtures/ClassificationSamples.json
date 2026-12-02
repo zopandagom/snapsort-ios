@@ -84,6 +84,55 @@
     "expected": ["other"]
   },
   {
+    "name": "시드 · 기프티콘 · 영어 기프트 카드",
+    "asset": { "isScreenshot": true, "hasLocation": false, "pixelWidth": 1179, "pixelHeight": 2556 },
+    "labels": [{ "identifier": "screenshot", "confidence": 0.9 }],
+    "text": ["9:41", "Kipsy Coffee", "eGift Card", "$25.00", "Redeem at Kipsy Coffee", "Expires 12/31/2026", "0000 0000 0000 0000"],
+    "expected": ["gifticon"]
+  },
+  {
+    "name": "시드 · 쇼핑 · 영어 상품 상세 화면",
+    "asset": { "isScreenshot": true, "hasLocation": false, "pixelWidth": 1179, "pixelHeight": 2556 },
+    "labels": [{ "identifier": "screenshot", "confidence": 0.87 }, { "identifier": "clothing", "confidence": 0.4 }],
+    "text": ["Linen Shirt", "$39.00", "Select Size", "Free Shipping on orders over $50", "Add to Cart"],
+    "expected": ["shopping"]
+  },
+  {
+    "name": "시드 · 지도 · 영어 길찾기 화면",
+    "asset": { "isScreenshot": true, "hasLocation": false, "pixelWidth": 1179, "pixelHeight": 2556 },
+    "labels": [{ "identifier": "screenshot", "confidence": 0.85 }],
+    "text": ["Your location", "Union Square", "Directions", "Transit 24 min", "Walk 12 min"],
+    "expected": ["map"]
+  },
+  {
+    "name": "시드 · 대화 · 영어 메신저 대화 캡처",
+    "asset": { "isScreenshot": true, "hasLocation": false, "pixelWidth": 1179, "pixelHeight": 2556 },
+    "labels": [{ "identifier": "screenshot", "confidence": 0.88 }],
+    "text": ["9:41", "Jordan", "Are we still on for lunch?", "11:58 AM", "Yes! See you at noon", "12:02 PM", "Great", "12:03 PM", "Text Message"],
+    "expected": ["chat"]
+  },
+  {
+    "name": "시드 · 대화 아님 · 영어 탑승권",
+    "asset": { "isScreenshot": true, "hasLocation": false, "pixelWidth": 1179, "pixelHeight": 2556 },
+    "labels": [{ "identifier": "screenshot", "confidence": 0.9 }, { "identifier": "ticket", "confidence": 0.35 }],
+    "text": ["Boarding Pass", "SFO → JFK", "Boarding", "9:50 AM", "Departs", "10:30 AM", "Gate B12"],
+    "expected": ["other"]
+  },
+  {
+    "name": "시드 · 기타 · 영어 구독 안내 메일",
+    "asset": { "isScreenshot": true, "hasLocation": false, "pixelWidth": 1179, "pixelHeight": 2556 },
+    "labels": [{ "identifier": "screenshot", "confidence": 0.9 }],
+    "text": ["Your free trial expires in 3 days", "Manage subscription", "Checkout our new plans"],
+    "expected": ["other"]
+  },
+  {
+    "name": "시드 · 기타 · 한국어 호텔 예약의 영문 퇴실",
+    "asset": { "isScreenshot": true, "hasLocation": false, "pixelWidth": 1179, "pixelHeight": 2556 },
+    "labels": [{ "identifier": "screenshot", "confidence": 0.9 }],
+    "text": ["호텔 키프시", "체크인 12월 3일", "Checkout 12월 5일", "예약 번호 000000"],
+    "expected": ["other"]
+  },
+  {
     "name": "실기기 · 인물 · 수족관 배경 인물 뒷모습",
     "asset": { "hasLocation": true, "isScreenshot": false, "pixelHeight": 5712, "pixelWidth": 4284 },
     "labels": [{ "identifier": "structure", "confidence": 0.976 }, { "identifier": "aquarium", "confidence": 0.976 }, { "identifier": "people", "confidence": 0.504 }, { "identifier": "child", "confidence": 0.485 }, { "identifier": "adult", "confidence": 0.314 }, { "identifier": "animal", "confidence": 0.175 }, { "identifier": "fish", "confidence": 0.175 }, { "identifier": "stingray", "confidence": 0.174 }, { "identifier": "rocks", "confidence": 0.163 }, { "identifier": "liquid", "confidence": 0.076 }, { "identifier": "water", "confidence": 0.076 }, { "identifier": "underwater", "confidence": 0.075 }, { "identifier": "shark", "confidence": 0.063 }, { "identifier": "clothing", "confidence": 0.062 }, { "identifier": "sunfish", "confidence": 0.051 }, { "identifier": "mammal", "confidence": 0.037 }, { "identifier": "cetacean", "confidence": 0.037 }, { "identifier": "whale", "confidence": 0.037 }, { "identifier": "coral_reef", "confidence": 0.035 }, { "identifier": "jellyfish", "confidence": 0.032 }, { "identifier": "hoodie", "confidence": 0.022 }, { "identifier": "teen", "confidence": 0.018 }, { "identifier": "angelfish", "confidence": 0.014 }, { "identifier": "recreation", "confidence": 0.01 }],

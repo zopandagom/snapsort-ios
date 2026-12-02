@@ -9,13 +9,18 @@ public enum ModelCategoryPolicy {
   /// 대화로 받는 데 필요한 말풍선 시각 줄 수(줄 전체가 `chatTimestampPattern`). 규칙과 달리 시각 순서는 보지 않는다.
   /// 임시, 정확도 측정 작업에서 조정.
   static let minimumChatTimestampLines = 1
+  /// 대화로 받는 데 필요한 영어 말풍선 시각 줄 수(줄 전체가 `englishChatTimestampPattern`). 탑승권·예약 확인의 한 줄 시각을 거르려고
+  /// 한국어보다 많다. 두 언어의 시각 줄은 따로 센다. 임시, 정확도 측정 작업에서 조정.
+  static let minimumEnglishChatTimestampLines = 2
 
   /// `proposed` 중 근거가 있는 정보형. 문서는 공백 뺀 글자가 `ClassificationRules.minimumDocumentTextLength` 이상일 때만 받는다.
   public static func accepted(_ proposed: Set<ImageCategory>, textLines: [RecognizedTextLine]) -> Set<ImageCategory> {
     let keywordLines = textLines.map { KeywordLine($0.text) }
     let normalizedLines = textLines.map { ClassificationRules.normalize($0.text) }
     let timestampPattern = ClassificationRules.chatTimestampPattern
+    let englishTimestampPattern = ClassificationRules.englishChatTimestampPattern
     let timestampLineCount = normalizedLines.count { $0.wholeMatch(of: timestampPattern) != nil }
+    let englishTimestampLineCount = normalizedLines.count { $0.wholeMatch(of: englishTimestampPattern) != nil }
     let textLength = normalizedLines.reduce(0) { $0 + $1.count }
     return proposed.filter { category in
       switch category {
@@ -23,6 +28,7 @@ public enum ModelCategoryPolicy {
         self.keywordMatches(for: category, in: keywordLines) >= self.minimumKeywordMatches
       case .chat:
         timestampLineCount >= self.minimumChatTimestampLines
+          || englishTimestampLineCount >= self.minimumEnglishChatTimestampLines
       case .document:
         textLength >= ClassificationRules.minimumDocumentTextLength
       case .travel, .food, .people, .pet, .landscape, .other:

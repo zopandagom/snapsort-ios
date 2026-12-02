@@ -1,0 +1,255 @@
+import CoreGraphics
+import Foundation
+import Testing
+@testable import Core
+
+// 영어 기프티콘(영어 라벨·영문 날짜·숫자 날짜의 월·일 순서·영어 안내문). 도우미(`extract`·`line`)는 GifticonExtractorTests.swift 에 있다.
+// 테스트의 OCR 줄은 지어낸 텍스트이고 브랜드는 가상 이름, 번호는 지어낸 값이다. 실제 기프티콘에서 읽은 텍스트는 넣지 않는다 (docs/CONVENTIONS.md §3).
+
+extension GifticonExtractorTests {
+  // MARK: - 만료일 라벨
+
+  @Test(
+    "영어 만료일 라벨 뒤 날짜를 만료일로 읽는다",
+    arguments: [
+      "Expires: Dec 31, 2026", "Expires on Dec 31, 2026", "Expiration Date: 12/31/2026", "Expiry date 31 Dec 2026",
+      "Exp. Date 12/31/2026", "EXP 2026.12.31", "Valid until December 31st, 2026", "Valid thru 12/31/26",
+      "Good through Dec 31 2026", "Use by: 2026-12-31", "Expiration: 12-31-2026",
+    ]
+  )
+  func readsEnglishExpiryLabel(_ text: String) {
+    let info = self.extract([line("Kipsy Coffee eGift", y: 0.2), line(text, y: 0.5), line("Issued 10/01/2026", y: 0.8)])
+    #expect(info.expiryDate == LocalDate(year: 2026, month: 12, day: 31))
+  }
+
+  @Test("영어 만료일 라벨 아래 줄의 날짜를 읽는다")
+  func readsEnglishExpiryValueBelowLabel() {
+    #expect(self.extract([line("Expiration Date", y: 0.5), line("Dec 31, 2026", y: 0.55)]).expiryDate
+      == LocalDate(year: 2026, month: 12, day: 31))
+  }
+
+  @Test("영어 라벨 뒤 기간은 끝 날짜를 쓴다")
+  func readsEndOfEnglishRange() {
+    #expect(self.extract([line("Valid thru Jan 1, 2026 - Dec 31, 2026")]).expiryDate
+      == LocalDate(year: 2026, month: 12, day: 31))
+    #expect(self.extract([line("Valid thru Jan 1 to Dec 31, 2026")]).expiryDate == LocalDate(
+      year: 2026,
+      month: 12,
+      day: 31
+    ))
+  }
+
+  @Test("라벨 끝 뒤가 글자인 낱말은 영어 라벨이 아니다", arguments: ["Experience 12/31/2026", "Expired 12/31/2026", "Usebyte 12/31/2026"])
+  func ignoresEnglishLabelInsideWord(_ text: String) {
+    #expect(self.extract([line(text)]).expiryDate == nil)
+  }
+
+  @Test("한국어 라벨은 값이 붙어 읽혀도 라벨이다")
+  func keepsKoreanLabelWithAttachedValue() {
+    #expect(self.extract([line("사용처이마트")]).redemptionPlace == "이마트")
+    #expect(self.extract([line("유효기간2026.12.31")]).expiryDate == LocalDate(year: 2026, month: 12, day: 31))
+  }
+
+  @Test("영어 라벨 뒤 날짜 앞에 다른 글이 있으면 비운다")
+  func ignoresTextBeforeDateAfterEnglishLabel() {
+    #expect(self.extract([line("Expires after purchase 12/31/2026")]).expiryDate == nil)
+  }
+
+  @Test("영어 만료일 라벨 줄은 교환처 값 줄이 아니다")
+  func skipsEnglishExpiryLabelAsPlaceValue() {
+    let info = self.extract([line("Redeem at", y: 0.5), line("Expires 12/31/2026", y: 0.55)])
+    #expect(info.redemptionPlace == nil)
+    #expect(info.expiryDate == LocalDate(year: 2026, month: 12, day: 31))
+  }
+
+  // MARK: - 숫자 날짜의 월·일 순서
+
+  @Test(
+    "연도가 끝인 숫자 날짜는 월·일 중 하나로만 읽히면 지역과 상관없이 그것이다",
+    arguments: ["en_US", "en_GB", "ko_KR"]
+  )
+  func readsUnambiguousYearLastDate(_ locale: String) {
+    let calendar = Self.calendar(locale: locale)
+    let lines = { (text: String) in [self.line("Expires \(text)")] }
+    #expect(self.extract(lines("12/31/2026"), calendar: calendar).expiryDate == LocalDate(
+      year: 2026,
+      month: 12,
+      day: 31
+    ))
+    #expect(self.extract(lines("31/12/2026"), calendar: calendar).expiryDate == LocalDate(
+      year: 2026,
+      month: 12,
+      day: 31
+    ))
+    #expect(self.extract(lines("31.12.2026"), calendar: calendar).expiryDate == LocalDate(
+      year: 2026,
+      month: 12,
+      day: 31
+    ))
+  }
+
+  @Test(
+    "월·일이 모두 될 수 있는 숫자 날짜는 지역의 날짜 순서로 읽는다",
+    arguments: [
+      ("en_US", LocalDate(year: 2027, month: 3, day: 4)),
+      ("en_GB", LocalDate(year: 2027, month: 4, day: 3)),
+      ("en_AU", LocalDate(year: 2027, month: 4, day: 3)),
+      ("ko_KR", LocalDate(year: 2027, month: 3, day: 4)),
+    ]
+  )
+  func readsAmbiguousYearLastDateByRegion(_ locale: String, expected: LocalDate?) {
+    let calendar = Self.calendar(locale: locale)
+    #expect(self.extract([self.line("Expires 03/04/2027")], calendar: calendar).expiryDate == expected)
+  }
+
+  @Test(
+    "빗금으로 쓴 두 자리 연도 날짜는 지역 순서로 읽고, 점·줄표는 연·월·일이다",
+    arguments: [
+      ("en_US", "01/02/27", LocalDate(year: 2027, month: 1, day: 2)),
+      ("en_GB", "01/02/27", LocalDate(year: 2027, month: 2, day: 1)),
+      // 한국 지역도 월이 일보다 앞이고, 첫 숫자가 12 이하면 2000~2012년(연·월·일)으로 읽지 않는다.
+      ("ko_KR", "01/02/27", LocalDate(year: 2027, month: 1, day: 2)),
+      ("ko_KR", "12/31/26", LocalDate(year: 2026, month: 12, day: 31)),
+      // 13 이상으로 시작하면 연·월·일(한국식)과 일·월·연(영국식)이 어느 지역에서든 섞일 수 있어, 둘 다 그럴듯하면 비운다.
+      ("ko_KR", "26/12/31", nil),
+      ("en_GB", "26/12/31", nil),
+      ("en_US", "26/12/31", nil),
+      ("ko_KR", "31/12/26", nil),
+      ("en_GB", "31/12/26", nil),
+      ("en_US", "31/12/26", nil),
+      ("en_US", "31/13/26", nil),
+      ("en_US", "13/12/40", LocalDate(year: 2040, month: 12, day: 13)),
+      ("ko_KR", "27.01.02", LocalDate(year: 2027, month: 1, day: 2)),
+      ("en_US", "27.01.02", LocalDate(year: 2027, month: 1, day: 2)),
+      ("en_GB", "26.12.31", LocalDate(year: 2026, month: 12, day: 31)),
+      ("en_US", "26-12-31", LocalDate(year: 2026, month: 12, day: 31)),
+      // 점·줄표는 연·월·일로만 읽어 미국식 "12-31-26" 은 달력에 없어 비운다.
+      ("en_US", "12-31-26", nil),
+    ]
+  )
+  func readsTwoDigitYearDateByRegion(_ locale: String, text: String, expected: LocalDate?) {
+    let calendar = Self.calendar(locale: locale)
+    #expect(self.extract([self.line("유효기간 \(text)")], calendar: calendar).expiryDate == expected)
+  }
+
+  @Test("일이 달력에 없는 날짜는 다른 순서로 바꿔 읽지 않는다")
+  func doesNotReorderInvalidDay() {
+    // 연·월·일 지역에서 "26.02.30" 을 2030-02-26 으로 바꿔 읽지 않는다(일·월·연 지역에서는 그것이 지역 순서의 첫 해석이다).
+    #expect(self.extract([self.line("유효기간 26.02.30")], calendar: Self.calendar(locale: "ko_KR")).expiryDate == nil)
+    for locale in ["ko_KR", "en_US", "en_GB"] {
+      let calendar = Self.calendar(locale: locale)
+      #expect(self.extract([self.line("Expires 02/30/2026")], calendar: calendar).expiryDate == nil)
+    }
+  }
+
+  @Test("지역이 없는 달력은 연·월·일(월이 일보다 앞) 순서다")
+  func defaultsToYearMonthDayWithoutLocale() {
+    #expect(DateMention.Order(locale: nil) == .yearMonthDay)
+    #expect(DateMention.Order(locale: Locale(identifier: "")) == .yearMonthDay)
+    #expect(DateMention.Order(locale: Locale(identifier: "en_US")) == .monthDayYear)
+    #expect(DateMention.Order(locale: Locale(identifier: "en_GB")) == .dayMonthYear)
+    #expect(DateMention.Order(locale: Locale(identifier: "ko_KR")) == .yearMonthDay)
+  }
+
+  @Test("한국어 날짜는 지역과 상관없이 결과가 같다", arguments: ["en_US", "en_GB", "ko_KR"])
+  func keepsKoreanDatesInAnyRegion(_ locale: String) {
+    let calendar = Self.calendar(locale: locale)
+    let end = LocalDate(year: 2026, month: 12, day: 31)
+    for text in [
+      "유효기간 2026.12.31", "유효기간 26.12.31", "유효기간 2026년 12월 31일", "유효기간 26년 12월 31일", "유효기간 2026.01.01 ~ 12월 31일",
+    ] {
+      #expect(self.extract([self.line(text)], calendar: calendar).expiryDate == end, "\(text)")
+    }
+  }
+
+  // MARK: - 영문 날짜 모양
+
+  @Test(
+    "영문 월 이름 날짜를 읽는다",
+    arguments: [
+      "Dec 31, 2026", "Dec. 31 2026", "December 31st, 2026", "31 Dec 2026", "31st December, 2026", "2026 Dec 31",
+      "DEC 31 2026",
+    ]
+  )
+  func readsEnglishMonthDate(_ text: String) {
+    #expect(self.extract([line("Expires \(text)")]).expiryDate == LocalDate(year: 2026, month: 12, day: 31))
+  }
+
+  @Test("연도 없는 영문 월 날짜는 기준일 뒤 처음 오는 날짜다")
+  func readsYearlessEnglishDate() {
+    #expect(self.extract([line("Expires Dec 31")]).expiryDate == LocalDate(year: 2026, month: 12, day: 31))
+    #expect(self.extract([line("Expires 3 Jan")]).expiryDate == LocalDate(year: 2027, month: 1, day: 3))
+  }
+
+  @Test("영문 낱말 속 월 이름·월과 연도만·쿠폰 번호 앞 월 이름은 날짜가 아니다")
+  func ignoresEnglishMonthLookalikes() {
+    #expect(DateMention.mentions(in: "decaf 3").isEmpty)
+    #expect(DateMention.mentions(in: "E-Mart 24").isEmpty)
+    #expect(DateMention.mentions(in: "Dec 2026").isEmpty)
+    let withCoupon = DateMention.mentions(in: "Dec 31 1234 5678")
+    #expect(withCoupon.count == 1)
+    #expect(withCoupon.first?.year == nil)
+  }
+
+  @Test("연도가 끝인 숫자 날짜 모양이 더 긴 숫자열의 일부면 날짜가 아니다")
+  func ignoresYearLastDateInsideNumber() {
+    #expect(DateMention.mentions(in: "010-12-34-5678").isEmpty)
+    #expect(DateMention.mentions(in: "1-12-31-2026").isEmpty)
+    #expect(DateMention.mentions(in: "12/31/2026.").count == 1)
+  }
+
+  // MARK: - 교환처
+
+  @Test(
+    "영어 교환처 라벨 값을 읽는다",
+    arguments: ["Redeem at: Kipsy Coffee", "Redeemable at Kipsy Coffee", "Valid at Kipsy Coffee", "Use at Kipsy Coffee"]
+  )
+  func readsEnglishPlaceLabel(_ text: String) {
+    #expect(self.extract([line(text)]).redemptionPlace == "Kipsy Coffee")
+  }
+
+  @Test("영어 교환처 라벨 아래 줄의 값을 읽는다")
+  func readsEnglishPlaceBelowLabel() {
+    #expect(self.extract([line("Redeem at", y: 0.5), line("Kipsy Coffee", y: 0.55)]).redemptionPlace == "Kipsy Coffee")
+  }
+
+  @Test("값 뒤 괄호의 영어 안내는 떼고 읽는다")
+  func readsEnglishPlaceBeforeNoticeRemark() {
+    #expect(self.extract([line("Valid at Kipsy Coffee (excluding airports)")]).redemptionPlace == "Kipsy Coffee")
+  }
+
+  @Test(
+    "영어 안내문은 교환처가 아니다",
+    arguments: [
+      "Redeem at participating locations", "Redeem at any Kipsy store", "Valid at all US stores",
+      "Not valid at airport stores", "Use at select stores nationwide", "Redeem at: see terms",
+    ]
+  )
+  func ignoresEnglishNotice(_ text: String) {
+    #expect(self.extract([line(text)]).redemptionPlace == nil)
+  }
+
+  @Test("Valid at 과 Valid until 은 서로 다른 라벨이다")
+  func separatesValidAtFromValidUntil() {
+    let info = self.extract([line("Valid at Kipsy Coffee", y: 0.4), line("Valid until 12/31/2026", y: 0.5)])
+    #expect(info.redemptionPlace == "Kipsy Coffee")
+    #expect(info.expiryDate == LocalDate(year: 2026, month: 12, day: 31))
+  }
+
+  @Test("교환처 라벨 아래의 영어 다른 항목 줄은 값이 아니다", arguments: ["Balance $25.00", "Card Number 0000 0000"])
+  func ignoresEnglishOtherItemBelowPlaceLabel(_ below: String) {
+    #expect(self.extract([line("Redeem at", y: 0.5), line(below, y: 0.55)]).redemptionPlace == nil)
+  }
+
+  // MARK: - 도우미
+
+  static func calendar(locale: String) -> Calendar {
+    var calendar = Self.calendar
+    calendar.locale = Locale(identifier: locale)
+    return calendar
+  }
+
+  func extract(_ lines: [RecognizedTextLine], calendar: Calendar) -> GifticonInfo {
+    GifticonExtractor.extract(from: lines, referenceDate: Self.referenceDate, calendar: calendar)
+  }
+}
