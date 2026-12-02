@@ -1,0 +1,5 @@
+• Kipsy is now available in English, including the privacy policy and support pages.
+• Reads mobile coupons, receipts, and shipping labels written in English, and finds where to redeem a coupon and when it expires.
+• Reads coupon expiration dates more accurately.
+• In Cleanup, choose whether to delete a photo while viewing it up close.
+• New icons and illustrations.
