@@ -62,7 +62,7 @@ public struct StatusMessageView: View {
       }
     } actions: {
       if let retry = self.retry {
-        Button("다시 시도", action: retry)
+        Button(String(localized: "다시 시도", bundle: .module), action: retry)
           .buttonStyle(.snapSecondary)
       }
     }

@@ -86,7 +86,7 @@ public struct SnapSegmentedTabs<Value: Hashable>: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(tab.count.map { "\(tab.title), \($0)개" } ?? tab.title)
+    .accessibilityLabel(tab.count.map { String(localized: "\(tab.title), \($0)개", bundle: .module) } ?? tab.title)
     .accessibilityAddTraits(isSelected ? .isSelected : [])
   }
 

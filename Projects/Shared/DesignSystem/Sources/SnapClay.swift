@@ -148,9 +148,11 @@ public enum SnapToolbarIcon: String, CaseIterable, Sendable {
 
 public extension Label where Title == Text, Icon == Image {
   /// 툴바 버튼 라벨. 툴바는 아이콘만 보이고, 글자는 VoiceOver 가 읽는다.
-  init(_ titleKey: LocalizedStringKey, toolbarIcon: SnapToolbarIcon) {
+  /// 제목은 부르는 모듈이 번역한 값을 그대로 보인다(`String(localized: "…", bundle: .module)`). Bundle.main 에서 찾는
+  /// `LocalizedStringKey` 판은 모듈 문구를 찾지 못해 두지 않는다.
+  init(_ title: some StringProtocol, toolbarIcon: SnapToolbarIcon) {
     self.init {
-      Text(titleKey)
+      Text(title)
     } icon: {
       toolbarIcon.image
     }
@@ -160,20 +162,8 @@ public extension Label where Title == Text, Icon == Image {
 /// 클레이 아이콘을 단 `Label`. 아이콘은 `size`(pt)에서 시작해 `textStyle` 을 따라 큰 글씨에서 커진다.
 /// 아이콘은 원래 색으로 그려 `.foregroundStyle` 이 글자에만 적용된다. 감싼 뷰가 아니라 `Label` 그대로라
 /// 툴바·버튼의 라벨 스타일(툴바의 아이콘만 보이기 등)을 시스템 아이콘 Label 과 똑같이 받는다.
+/// 제목은 부르는 모듈이 번역한 값을 그대로 보인다(`Label(_:toolbarIcon:)` 과 같은 이유).
 public extension Label where Title == Text, Icon == SnapSymbolIcon {
-  init(
-    _ titleKey: LocalizedStringKey,
-    snapSymbol: SnapSymbol,
-    size: CGFloat = 22,
-    relativeTo textStyle: Font.TextStyle = .subheadline
-  ) {
-    self.init {
-      Text(titleKey)
-    } icon: {
-      SnapSymbolIcon(snapSymbol, size: size, relativeTo: textStyle)
-    }
-  }
-
   init(
     _ title: some StringProtocol,
     snapSymbol: SnapSymbol,
