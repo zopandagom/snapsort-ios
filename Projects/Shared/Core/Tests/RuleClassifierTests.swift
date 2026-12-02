@@ -146,7 +146,7 @@ struct RuleClassifierTests {
   }
 
   /// 통화 기록·알림 센터는 최신순이라 시각이 줄고, 항공권은 시각이 뒤섞이며, 캘린더·안내문은 시각이 문장 속에 있다.
-  /// 탑승권은 영문 AM·PM 이라 세지 않는다.
+  /// 탑승권의 영어 시각 줄은 2개라 영어 기준(`minimumEnglishChatTimestampLines`, 3줄)에 못 미친다.
   @Test(
     "말풍선이 아닌 시각 줄이 여러 개인 화면은 대화 캡처가 아니다",
     arguments: [
