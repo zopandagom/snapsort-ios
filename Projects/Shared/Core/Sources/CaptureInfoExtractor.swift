@@ -138,8 +138,9 @@ public enum CaptureInfoExtractor {
   }
 
   /// 영문·숫자 낱말 중에 미국 택배사 이름이 있는지("UPS Ground", "FedEx:"). "groups"·"cups" 의 "ups" 는 아니다.
+  /// 하이픈으로 이은 낱말("Pop-ups", "Pick-ups")도 한 낱말로 봐 택배사가 아니다.
   static func hasEnglishCarrier(_ text: String) -> Bool {
-    text.lowercased().split { !($0.isASCIILetter || $0.isASCIIDigit) }
+    text.lowercased().split { !($0.isASCIILetter || $0.isASCIIDigit || $0 == "-") }
       .contains { Self.englishCarrierKeywords.contains(String($0)) }
   }
 

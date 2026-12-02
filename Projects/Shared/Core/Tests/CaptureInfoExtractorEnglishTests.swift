@@ -32,7 +32,10 @@ struct CaptureInfoExtractorEnglishTests {
 
   @Test(
     "미국 택배사 이름은 낱말 전체로만 찾는다",
-    arguments: ["Backups 7489 1234 5678", "groups 9400 1000 0000 0000 0000 00", "2 cups 123456789012345"]
+    arguments: [
+      "Backups 7489 1234 5678", "groups 9400 1000 0000 0000 0000 00", "2 cups 123456789012345",
+      "Block Pop-ups 7489 1234 5678", "Free pick-ups: 123456789012345",
+    ]
   )
   func ignoresCarrierNameInsideWord(_ text: String) {
     #expect(CaptureInfoExtractor.extract(from: [line(text)]).trackingNumbers.isEmpty)
@@ -52,6 +55,11 @@ struct CaptureInfoExtractorEnglishTests {
   )
   func ignoresOtherNumbersOnEnglishTrackingLine(_ text: String) {
     #expect(CaptureInfoExtractor.extract(from: [line(text)]).trackingNumbers.isEmpty)
+  }
+
+  @Test("하이픈으로 이은 낱말 속 ups 줄 아래의 번호는 송장번호가 아니다")
+  func ignoresNumberBelowHyphenatedUps() {
+    #expect(CaptureInfoExtractor.extract(from: [line("Block Pop-ups"), line("7489 1234 5678")]).trackingNumbers.isEmpty)
   }
 
   @Test("한국 송장 줄은 띄어 쓴 숫자를 잇지 않는다(기존 규칙 그대로)")
