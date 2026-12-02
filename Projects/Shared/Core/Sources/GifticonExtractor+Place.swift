@@ -11,10 +11,12 @@ extension GifticonExtractor {
   /// 안내문의 종결 어미. 띄어 쓴 여러 낱말이 이것으로 끝나면 안내문이다("변경될 수 있습니다", "매장에 문의하세요").
   static let noticeEndings = ["니다", "세요", "어요", "아요", "해요", "에요", "예요"]
   /// 있으면 교환처가 아니라 영어 안내문으로 보는 낱말("Redeem at participating locations", "Valid at any store",
-  /// "Not valid at airports"). 영문 낱말 단위로 대조한다(소문자). 임시 값이며 정확도 측정 작업에서 조정한다.
+  /// "Not valid at airports"). 결제 단계·시점 낱말("Redeem at checkout", "Valid at time of purchase", "Redeem online")도
+  /// 장소가 아니라 쓰는 때·방법이라 넣는다. 영문 낱말 단위로 대조한다(소문자). 임시 값이며 정확도 측정 작업에서 조정한다.
   static let englishNoticeWords: Set<String> = [
     "participating", "any", "all", "select", "selected", "except", "excluding", "excludes", "exclusions", "location",
     "locations", "nationwide", "worldwide", "terms", "conditions", "subject", "not", "see", "may", "must", "please",
+    "checkout", "purchase", "time", "online", "register", "payment",
   ]
 
   /// 교환처 라벨 줄 중 안내문이 아닌 것. 라벨 뒤가 안내문이면("교환처 사정에 따라 변경될 수 있습니다") 라벨로 보지 않는다.

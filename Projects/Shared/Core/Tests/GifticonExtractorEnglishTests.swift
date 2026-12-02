@@ -267,6 +267,9 @@ extension GifticonExtractorTests {
     arguments: [
       "Redeem at participating locations", "Redeem at any Kipsy store", "Valid at all US stores",
       "Not valid at airport stores", "Use at select stores nationwide", "Redeem at: see terms",
+      // 결제 단계·시점은 장소가 아니다.
+      "Redeem at checkout", "Use at checkout", "Valid at time of purchase", "Redeem at register", "Use at payment",
+      "Redeem at: Online",
     ]
   )
   func ignoresEnglishNotice(_ text: String) {
