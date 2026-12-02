@@ -115,6 +115,12 @@ extension GifticonExtractorTests {
       ("en_GB", "26/12/31", nil),
       ("en_US", "26/12/31", nil),
       ("ko_KR", "31/12/26", nil),
+      // 일·월·연 해석의 연도가 2000~2012년이면 후보가 아니라 한국식 연·월·일만 남는다(규칙 버전 3 과 같은 결과).
+      ("ko_KR", "26/01/05", LocalDate(year: 2026, month: 1, day: 5)),
+      ("en_GB", "27/03/10", LocalDate(year: 2027, month: 3, day: 10)),
+      ("en_US", "26/01/05", LocalDate(year: 2026, month: 1, day: 5)),
+      // 12 이하로 시작해 월·일·연·일·월·연 모두 연도가 2000~2012년이면 날짜가 아니다.
+      ("en_US", "01/02/05", nil),
       ("en_GB", "31/12/26", nil),
       ("en_US", "31/12/26", nil),
       ("en_US", "31/13/26", nil),

@@ -61,6 +61,11 @@ struct DateMention {
     var isPlausible: Bool {
       (1 ... 12).contains(self.month) && (1 ... 31).contains(self.day)
     }
+
+    /// 두 자리 연도가 13 이상(2013년 이후)인지. 빗금 두 자리 연도 해석에서 2000~2012년은 쿠폰 날짜로 보지 않는다.
+    var isCouponYear: Bool {
+      self.year > 12
+    }
   }
 
   /// 숫자만 적어 월·일 순서가 모호한 날짜("03/04/2027", "01/02/26")를 읽는 순서.
@@ -147,11 +152,13 @@ struct DateMention {
 
   /// 두 자리 연도 세 묶음을 읽은 연·월·일. 모호해 정할 수 없으면 nil(날짜로 보지 않는다).
   /// - "년"·"월"을 적었거나 구분 기호가 점·줄표면("26.12.31", "26-12-31") 연·월·일이다(한국·ISO 식. 기존 결과 그대로).
-  /// - 빗금이면("12/31/26", "31/12/26", "26/12/31") 첫 숫자로 후보를 나눈다.
-  ///   - 12 이하: 월·일·연과 일·월·연(연·월·일이면 2000~2012년이라 쿠폰 날짜로 보지 않는다). 미국·영국식이 섞이는 자리라
-  ///     지역의 월·일 순서(한국·미국은 월이 앞)를 따르고, 그 해석이 월 1~12·일 1~31 이 아니면 다른 해석이 그럴 때 그것이다.
+  /// - 빗금이면("12/31/26", "31/12/26", "26/12/31") 첫 숫자로 후보를 나눈다. 어느 분기든 연도가 2000~2012년(두 자리 12 이하)인
+  ///   해석은 쿠폰 날짜로 보지 않아 후보에서 뺀다(`isCouponYear`).
+  ///   - 12 이하: 월·일·연과 일·월·연(연·월·일이면 2000~2012년이라 빠진다). 미국·영국식이 섞이는 자리라
+  ///     지역의 월·일 순서(한국·미국은 월이 앞)를 따르고, 그 해석이 그럴듯하지 않으면 다른 해석이 그럴 때 그것이다.
   ///   - 13 이상: 연·월·일(한국식 "26/12/31")과 일·월·연(영국식 "31/12/26"). 어느 지역에서든 섞여 들어올 수 있고 틀리면 몇 년
   ///     어긋나므로 지역 순서로 고르지 않는다. 한 해석만 그럴듯할 때 그것이고, 둘 다 그럴듯하면 비운다(틀린 날짜보다 비운다).
+  ///     한국식 "26/01/05" 의 일·월·연(2005-01-26)은 연도로 빠져 2026-01-05 다.
   /// 일이 달력에 없는("26.02.30") 것은 다른 순서로 바꿔 읽지 않는다(틀린 날짜가 된다).
   private static func twoDigitYearReading(_ numbers: [Int], text: Substring, order: Order) -> Reading? {
     guard !text.contains("년"), !text.contains("월"), text.contains("/") else {
@@ -161,11 +168,11 @@ struct DateMention {
     let candidates: [Order] = startsWithMonthOrDay ? [.monthDayYear, .dayMonthYear] : [.yearMonthDay, .dayMonthYear]
     if startsWithMonthOrDay {
       let preferred: Order = order.isMonthBeforeDay ? .monthDayYear : .dayMonthYear
-      if preferred.reading(numbers).isPlausible {
+      if preferred.reading(numbers).isPlausible, preferred.reading(numbers).isCouponYear {
         return preferred.reading(numbers)
       }
     }
-    let plausible = candidates.map { $0.reading(numbers) }.filter(\.isPlausible)
+    let plausible = candidates.map { $0.reading(numbers) }.filter { $0.isPlausible && $0.isCouponYear }
     return plausible.count == 1 ? plausible[0] : nil
   }
 
