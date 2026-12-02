@@ -31,7 +31,7 @@ concurrency:
 permissions: {}
 
 jobs:
-  # macOS 잡을 띄우기 전에 태그 형식·main 포함·Secrets 를 싸게 검사한다.
+  # macOS 잡을 띄우기 전에 태그 형식·main 포함·Secrets·스토어 URL(처리방침·지원 페이지 200)을 싸게 검사한다.
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -64,6 +64,10 @@ jobs:
             echo "::error::Secrets 가 없습니다: ${missing[*]}"
             exit 1
           fi
+      - name: 스토어 URL 확인
+        # 개인정보 처리방침·지원 페이지(fastlane/metadata/<언어>/*_url.txt)가 열리는지 본다. Pages 배포 실패로 페이지가
+        # 없는 채 올리지 않게 한다. 실패하면 Pages 를 다시 배포하고 같은 실행을 Re-run 한다 (CONVENTIONS §5 태그 출시).
+        run: .github/scripts/check-store-urls.sh
       - id: decide
         # 태그 이름·입력은 ${{ }} 로 스크립트에 직접 넣지 않고 env 로 받는다(스크립트 주입 방지).
         env:

@@ -5,6 +5,7 @@ name: Pages
 # 그래서 이 워크플로를 처음 머지하기 전에 켠다. 이미 머지했으면 켠 뒤 Actions → Pages → Run workflow(workflow_dispatch)로 한 번 돌린다.
 # 앱 안 링크(DesignSystem `PrivacyPolicyLink.url`, 주소는 DesignSystem Localizable.xcstrings 의 언어별 값)와 스토어 메타데이터
 # (fastlane/metadata/<언어>/privacy_url.txt·support_url.txt, ko 는 /privacy/·/support/, en-US 는 /privacy/en/·/support/en/)가 이 경로를 가리키므로 경로를 바꾸면 함께 고친다.
+# 배포가 실패한 채 두면 페이지가 404 다. 출시 check 잡(.github/scripts/check-store-urls.sh)이 스토어 URL 을 열어 보고 멈추니, 그때 Run workflow 로 다시 배포한다.
 on:
   push:
     branches: [main]
