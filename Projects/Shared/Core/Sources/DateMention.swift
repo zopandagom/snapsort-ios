@@ -248,8 +248,10 @@ struct DateMention {
       EnglishShape(regex: Regex(dayFirst), year: 3, month: 2, day: 1),
       EnglishShape(regex: Regex(yearFirst), year: 1, month: 2, day: 3),
     ]
+    // 후보마다 연도를 알 수 없어 버릴지(`isUnknownYear`)를 표시만 하고 겹침 판정에는 함께 넣는다. 먼저 지우면 겹칠 상대가 사라져
+    // 앞 숫자로 읽은 후보("10:30 Dec 31 2026 1234 5678" 의 "30 Dec")가 혼자 남는다.
     let found = shapes.map { shape in
-      text.matches(of: shape.regex).compactMap { match -> DateMention? in
+      text.matches(of: shape.regex).compactMap { match -> EnglishCandidate? in
         let output = match.output
         guard self.isEnglishDateStart(match.range, in: text),
               let month = output[shape.month].substring.flatMap(self.englishMonthNumber),
@@ -258,21 +260,30 @@ struct DateMention {
         let mention = DateMention(match: match, year: self.number(output[shape.year]), month: month, day: day)
         // 연도로 읽을 수 있는 네 자리("20xx")가 뒤에 있는데 쿠폰 번호 묶음이 이어져 연도로 읽지 않았으면
         // ("Dec 31 2034 5678 9012") 연도를 모르는 날짜인지 2034년 날짜인지 알 수 없어 날짜로 보지 않는다.
-        if mention.year == nil, text[match.range.upperBound...].prefixMatch(of: #/\s*,?\s*20\d{2}/#) != nil {
-          return nil
-        }
-        return mention
+        let isUnknownYear = mention.year == nil
+          && text[match.range.upperBound...].prefixMatch(of: #/\s*,?\s*20\d{2}/#) != nil
+        return EnglishCandidate(mention: mention, isUnknownYear: isUnknownYear)
       }
     }
     // 연도 없는 일·월 후보와 월·일 후보가 겹치면("$25 Dec 31", "10:30 Dec 31") 앞 숫자가 일인지 뒤 숫자가 일인지 알 수 없어 둘 다 버린다.
-    // 연도를 읽은 후보는 남긴다("$25 Dec 31, 2026" 은 월·일·연이 이긴다, `isBefore`).
+    // 상대가 연도를 알 수 없어 버릴 후보여도 겹침으로 센다. 연도를 읽은 후보는 남긴다("$25 Dec 31, 2026" 은 월·일·연이 이긴다, `isBefore`).
     let (monthFirstFound, dayFirstFound) = (found[0], found[1])
-    let isAmbiguous = { (mention: DateMention, others: [DateMention]) in
-      mention.year == nil
-        && others.contains { $0.year == nil && $0.match.range.overlaps(mention.match.range) }
+    func kept(_ candidates: [EnglishCandidate], against others: [EnglishCandidate]) -> [DateMention] {
+      candidates.filter { candidate in
+        let overlapsYearless = others.contains {
+          $0.mention.year == nil && $0.mention.match.range.overlaps(candidate.mention.match.range)
+        }
+        return !candidate.isUnknownYear && !(candidate.mention.year == nil && overlapsYearless)
+      }.map(\.mention)
     }
-    return monthFirstFound.filter { !isAmbiguous($0, dayFirstFound) }
-      + dayFirstFound.filter { !isAmbiguous($0, monthFirstFound) } + found[2]
+    return kept(monthFirstFound, against: dayFirstFound) + kept(dayFirstFound, against: monthFirstFound)
+      + found[2].map(\.mention)
+  }
+
+  /// 영문 날짜 후보와, 연도를 알 수 없어 버릴 후보인지(겹침 판정에는 넣고 결과에서는 뺀다).
+  private struct EnglishCandidate {
+    let mention: DateMention
+    let isUnknownYear: Bool
   }
 
   /// 영문 날짜 정규식과 연·월·일 캡처 번호.

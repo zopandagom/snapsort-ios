@@ -193,7 +193,10 @@ extension GifticonExtractorTests {
 
   @Test(
     "연도 뒤에 쿠폰 번호 묶음이 이어지면 연도를 알 수 없어 비운다",
-    arguments: ["Expires Dec 31 2034 5678 9012", "Expires 31 Dec 2034-5678-9012"]
+    arguments: [
+      "Expires Dec 31 2034 5678 9012", "Expires 31 Dec 2034-5678-9012", "Expires 10:30 Dec 31 2026 1234 5678",
+      "Expires $25 Dec 31 2034 5678 9012",
+    ]
   )
   func clearsYearFollowedByCouponNumber(_ text: String) {
     #expect(self.extract([line(text)]).expiryDate == nil)
