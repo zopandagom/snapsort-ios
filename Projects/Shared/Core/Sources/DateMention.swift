@@ -220,20 +220,22 @@ struct DateMention {
   // MARK: - 영문 월 이름 날짜
 
   /// 영문 월 이름 날짜. 월 이름 앞이 영문자·숫자면 다른 낱말이나 숫자열의 일부라 아니다(한글 뒤 "유효Dec 31" 은 날짜다).
-  /// 연도는 2000년대 네 자리만 읽는다("Dec 31 1234 5678" 의 쿠폰 번호를 연도로 읽지 않는다).
+  /// 연도는 2000년대 네 자리만 읽고, 뒤에 네 자리 숫자 묶음이 이어지면 쿠폰 번호의 첫 묶음일 수 있어 연도로 읽지 않는다
+  /// ("Dec 31 1234 5678" 은 연도 없는 날짜, "Dec 31 2034 5678 9012" 는 연도를 알 수 없어 날짜가 아니다).
+  /// 연도 없는 일·월 후보와 월·일 후보가 겹치면("$25 Dec 31") 어느 숫자가 일인지 몰라 날짜가 아니다.
   /// 월·일·연("Dec 31, 2026"), 일·월·연("31 Dec 2026"), 연·월·일("2026 Dec 31") 세 모양이다.
   private static func englishMentions(in text: String) -> [DateMention] {
     let monthFirst = #/
       (?i)(january|february|march|april|may|june|july|august|september|sept|october|november|december
         |jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)(?![a-z])
       \.?\s*(\d{1,2})(?:st|nd|rd|th)?(?![a-z\d])
-      (?:\s*,?\s*(20\d{2})(?!\d))?
+      (?:\s*,?\s*(20\d{2})(?!\d)(?![-–]?\d{4})(?!\s+\d{4}))?
     /#
     let dayFirst = #/
       (?i)(\d{1,2})(?:st|nd|rd|th)?\s*(?:of\s+)?
       (january|february|march|april|may|june|july|august|september|sept|october|november|december
         |jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)(?![a-z])
-      \.?(?:\s*,?\s*(20\d{2})(?!\d))?
+      \.?(?:\s*,?\s*(20\d{2})(?!\d)(?![-–]?\d{4})(?!\s+\d{4}))?
     /#
     let yearFirst = #/
       (?i)(20\d{2})\s*[,./\-]?\s*
@@ -246,16 +248,31 @@ struct DateMention {
       EnglishShape(regex: Regex(dayFirst), year: 3, month: 2, day: 1),
       EnglishShape(regex: Regex(yearFirst), year: 1, month: 2, day: 3),
     ]
-    return shapes.flatMap { shape in
-      text.matches(of: shape.regex).compactMap { match in
+    let found = shapes.map { shape in
+      text.matches(of: shape.regex).compactMap { match -> DateMention? in
         let output = match.output
         guard self.isEnglishDateStart(match.range, in: text),
               let month = output[shape.month].substring.flatMap(self.englishMonthNumber),
               let day = self.number(output[shape.day]), (1 ... 31).contains(day)
         else { return nil }
-        return DateMention(match: match, year: self.number(output[shape.year]), month: month, day: day)
+        let mention = DateMention(match: match, year: self.number(output[shape.year]), month: month, day: day)
+        // 연도로 읽을 수 있는 네 자리("20xx")가 뒤에 있는데 쿠폰 번호 묶음이 이어져 연도로 읽지 않았으면
+        // ("Dec 31 2034 5678 9012") 연도를 모르는 날짜인지 2034년 날짜인지 알 수 없어 날짜로 보지 않는다.
+        if mention.year == nil, text[match.range.upperBound...].prefixMatch(of: #/\s*,?\s*20\d{2}/#) != nil {
+          return nil
+        }
+        return mention
       }
     }
+    // 연도 없는 일·월 후보와 월·일 후보가 겹치면("$25 Dec 31", "10:30 Dec 31") 앞 숫자가 일인지 뒤 숫자가 일인지 알 수 없어 둘 다 버린다.
+    // 연도를 읽은 후보는 남긴다("$25 Dec 31, 2026" 은 월·일·연이 이긴다, `isBefore`).
+    let (monthFirstFound, dayFirstFound) = (found[0], found[1])
+    let isAmbiguous = { (mention: DateMention, others: [DateMention]) in
+      mention.year == nil
+        && others.contains { $0.year == nil && $0.match.range.overlaps(mention.match.range) }
+    }
+    return monthFirstFound.filter { !isAmbiguous($0, dayFirstFound) }
+      + dayFirstFound.filter { !isAmbiguous($0, monthFirstFound) } + found[2]
   }
 
   /// 영문 날짜 정규식과 연·월·일 캡처 번호.

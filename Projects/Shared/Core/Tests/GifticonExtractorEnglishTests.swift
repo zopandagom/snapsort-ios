@@ -183,6 +183,27 @@ extension GifticonExtractorTests {
     #expect(self.extract([line("Expires \(text)")]).expiryDate == LocalDate(year: 2026, month: 12, day: 31))
   }
 
+  @Test(
+    "연도 없는 영문 날짜 앞에 숫자가 붙어 일을 알 수 없으면 비운다",
+    arguments: ["Expires: $25 Dec 31", "Expires 10:30 Dec 31", "Expires 31 Dec 25 items"]
+  )
+  func clearsAmbiguousYearlessEnglishDate(_ text: String) {
+    #expect(self.extract([line(text)]).expiryDate == nil)
+  }
+
+  @Test(
+    "연도 뒤에 쿠폰 번호 묶음이 이어지면 연도를 알 수 없어 비운다",
+    arguments: ["Expires Dec 31 2034 5678 9012", "Expires 31 Dec 2034-5678-9012"]
+  )
+  func clearsYearFollowedByCouponNumber(_ text: String) {
+    #expect(self.extract([line(text)]).expiryDate == nil)
+  }
+
+  @Test("연도 뒤 시각·기간은 연도를 막지 않는다", arguments: ["Expires Dec 31, 2026 11:59 PM", "Expires 1 Dec 2026 - 31 Dec 2026"])
+  func keepsYearFollowedByTimeOrRange(_ text: String) {
+    #expect(self.extract([line(text)]).expiryDate == LocalDate(year: 2026, month: 12, day: 31))
+  }
+
   @Test("일이 1~31 밖인 영문 월 날짜는 날짜가 아니다")
   func ignoresEnglishDateWithInvalidDay() {
     #expect(DateMention.mentions(in: "59 Dec").isEmpty)
