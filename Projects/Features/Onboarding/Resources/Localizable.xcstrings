@@ -1,0 +1,263 @@
+{
+  "sourceLanguage" : "ko",
+  "strings" : {
+    "곧 뜨는 권한 창에서 일부 사진만 허용하면 고른 사진만 정리해요." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곧 뜨는 권한 창에서 일부 사진만 허용하면 고른 사진만 정리해요."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you allow only some photos in the permission prompt that follows, only those photos will be organized."
+          }
+        }
+      }
+    },
+    "기프티콘 만료일을 알림과 위젯으로" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기프티콘 만료일을 알림과 위젯으로"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coupon expiry dates in notifications and a widget"
+          }
+        }
+      }
+    },
+    "기프티콘·영수증·캡처·여행 사진을 자동으로" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기프티콘·영수증·캡처·여행 사진을 자동으로"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mobile coupons, receipts, screenshots, and trip photos"
+          }
+        }
+      }
+    },
+    "깔끔하게 비워요" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "깔끔하게 비워요"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear the Clutter"
+          }
+        }
+      }
+    },
+    "만료 전에 알려요" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만료 전에 알려요"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders Before Expiry"
+          }
+        }
+      }
+    },
+    "비슷한 사진·지난 기프티콘 정리" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비슷한 사진·지난 기프티콘 정리"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clean up similar photos and old coupons"
+          }
+        }
+      }
+    },
+    "사진 보관함, 알아서 정리해 드릴게요" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 보관함, 알아서 정리해 드릴게요"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your photo library, sorted for you"
+          }
+        }
+      }
+    },
+    "사진 접근 권한이 필요해요" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 접근 권한이 필요해요"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo Access Needed"
+          }
+        }
+      }
+    },
+    "사진 접근이 제한되어 있어요" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 접근이 제한되어 있어요"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo Access Is Restricted"
+          }
+        }
+      }
+    },
+    "사진과 사진 속 글자는 이 기기 안에서만 분석하고 밖으로 보내지 않아요." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진과 사진 속 글자는 이 기기 안에서만 분석하고 밖으로 보내지 않아요."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos and the text in them are analyzed only on this device and never leave it."
+          }
+        }
+      }
+    },
+    "설정 앱에서 사진 접근을 허용해 주세요. 일부 사진만 허용해도 돼요." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 앱에서 사진 접근을 허용해 주세요. 일부 사진만 허용해도 돼요."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please allow photo access in the Settings app. Allowing only some photos is fine too."
+          }
+        }
+      }
+    },
+    "설정 열기" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 열기"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        }
+      }
+    },
+    "스크린 타임이나 기기 관리 설정이 이 기기의 사진 접근을 막고 있어요. 이 설정은 앱에서 바꿀 수 없으니, 기기를 관리하는 분께 문의해 주세요." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스크린 타임이나 기기 관리 설정이 이 기기의 사진 접근을 막고 있어요. 이 설정은 앱에서 바꿀 수 없으니, 기기를 관리하는 분께 문의해 주세요."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Time or device management settings are blocking photo access on this device. This can't be changed in the app, so please contact whoever manages this device."
+          }
+        }
+      }
+    },
+    "알아서 나눠요" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알아서 나눠요"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorted Automatically"
+          }
+        }
+      }
+    },
+    "여행 장소 이름을 찾고 지도를 보여 주려고 여행지의 대략적인 위치 좌표와 언어·지역 설정만 Apple 지도 서비스로 가고(지도를 움직이면 그 영역도), 주소를 눌러 지도 앱을 열 때만 그 주소를 지도 앱에 넘겨요." : {
+      "comment" : "개인정보 처리방침의 위치·지도 절과 뜻이 같아야 한다",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여행 장소 이름을 찾고 지도를 보여 주려고 여행지의 대략적인 위치 좌표와 언어·지역 설정만 Apple 지도 서비스로 가고(지도를 움직이면 그 영역도), 주소를 눌러 지도 앱을 열 때만 그 주소를 지도 앱에 넘겨요."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To find trip place names and show maps, only approximate trip location coordinates and your language and region settings are sent to Apple's map service (plus the visible area when you move the map). An address is passed to the Maps app only when you tap it to open Maps."
+          }
+        }
+      }
+    },
+    "정리 시작하기" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정리 시작하기"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get Started"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
