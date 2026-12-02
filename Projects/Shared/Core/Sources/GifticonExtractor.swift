@@ -49,7 +49,8 @@ public enum GifticonExtractor {
   ///   이 버전으로 다시 추출한 행은 저장소가 보강 상태를 되돌려 다시 보강하므로 `modelFillVersion` 은 올리지 않는다.
   /// 4: 영어 라벨·영문 월 날짜·연도가 끝인 숫자 날짜(모호한 월·일은 지역 순서)·영어 안내문을 읽는다. 빗금 두 자리 연도는
   ///   2000~2012년 해석을 빼고 두 해석이 다 그럴듯하면 비운다(3 의 한국식 "26/12/31" 이 빈다). `modelFillVersion` 은 그대로.
-  public static let rulesVersion = 4
+  /// 5: 두 자리 연도 해석(한글 여부·12 이하 시작 지역 순서·2000~2012년 제외)과 띄어 쓴 점 날짜. 상세 ARCHITECTURE §4.
+  public static let rulesVersion = 5
 
   /// 만료일 라벨. 공백 없이 소문자로 적는다.
   /// 영어 라벨은 끝 뒤가 글자면 라벨이 아니다(`text(after:in:)`). "Expires on" 은 "on" 이 날짜 앞 글로 남지 않게 따로 둔다.
@@ -85,8 +86,8 @@ public enum GifticonExtractor {
     calendar: Calendar
   ) -> GifticonInfo {
     let reference = referenceDate.map { LocalDate($0, calendar: calendar) }
-    // 숫자만 적은 날짜의 월·일 순서는 달력 지역의 날짜 순서다(`DateMention.order`).
-    return DateMention.withOrder(of: calendar) {
+    // 숫자만 적은 날짜의 월·일 순서는 달력 지역의 날짜 순서, 두 자리 연도는 줄의 한글 여부로 읽는다(`DateMention.withContext`).
+    return DateMention.withContext(calendar: calendar, lines: textLines) {
       GifticonInfo(
         expiryDate: self.expiryDate(in: textLines, reference: reference),
         redemptionPlace: self.redemptionPlace(in: textLines)
@@ -393,7 +394,6 @@ public enum GifticonExtractor {
   }
 
   typealias DateMatch = Regex<AnyRegexOutput>.Match
-
   static func compact(_ text: some StringProtocol) -> String {
     String(text.filter { !$0.isWhitespace })
   }

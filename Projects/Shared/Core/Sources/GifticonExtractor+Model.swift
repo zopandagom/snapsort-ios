@@ -26,7 +26,8 @@ extension GifticonExtractor {
   /// 두 요청이 함께 쓰는 입력 형식 `ClassifierPrompt.text`·글자 수 상한·생성 옵션)을 바꿔 같은 줄에서 다른 기프티콘 값이 나올 수 있으면 올린다.
   /// 분류 요청(분류 instructions, `InformationKinds`)만 바꾸면 올리지 않는다(분류 보강은 보강 상태를 남기지 않는다).
   /// 같은 변경으로 `rulesVersion` 도 올리면 올리지 않는다(다시 추출한 행은 저장소가 보강 상태를 되돌려 다시 보강한다. 규칙 버전 3 의
-  /// 교환처 변경(단서 판단·모델 답 확인)이 그렇다).
+  /// 교환처 변경(단서 판단·모델 답 확인), 규칙 버전 4 의 영어 라벨·영문 날짜 읽기, 규칙 버전 5 의 두 자리 연도 해석(한글 여부)과
+  /// 띄어 쓴 점 날짜가 그렇다).
   /// 저장소가 이 버전으로 보강하지 않은 행을 보강 대기로 돌려주고, 인덱서가 규칙 추출부터 다시 계산해 보강한다.
   public static let modelFillVersion = 1
 
@@ -56,16 +57,18 @@ extension GifticonExtractor {
   // 앞 경계는 `hasUnreadDate` 가 앞 글자로 보고, 뒤 경계는 부정 전방탐색으로 쓴다.
   /// 연도 없는 월.일("12.31", "~ 3.31"). 뒤가 숫자나 기호로 이어지면 아니다.
   private static var unreadMonthDayPattern: Regex<Substring> { #/\d{1,2}[./\-]\d{1,2}(?![\d./\-])/# }
-  /// 숫자 세 묶음 날짜 모양("31/12/26", "26/12/31"). `DateMention` 이 모호해 날짜로 읽지 않은 빗금 두 자리 연도가 여기 걸린다.
+  /// 숫자 세 묶음 날짜 모양("31/12/26", "26/12/31", "31.12.26", 점 뒤만 띄어 쓴 "31. 12. 26"). `DateMention` 이 날짜로 읽지 않은
+  /// 두 자리 연도(한글 없는 쿠폰의 13 이상 시작에서 두 해석이 다 그럴듯함, 두 해석 모두 2000~2012년인 "01/02/05")가 여기 걸린다.
   /// 가운데 묶음이 1~2자리라 쿠폰 번호·전화번호("1234-5678-9012", "010-1234-5678")는 걸리지 않는다. 뒤가 숫자이거나 숫자로 이어지는
   /// 기호면 아니다(문장 끝 마침표 "31/12/26." 은 날짜다).
   private static var unreadNumericDatePattern: Regex<Substring> {
-    #/\d{1,4}[./\-]\d{1,2}[./\-]\d{1,4}(?!\d)(?![./\-]\d)/#
+    #/(?:\d{1,4}[./\-]\d{1,2}[./\-]\d{1,4}|\d{2}\.\s*\d{1,2}\.\s*\d{1,2})(?!\d)(?![./\-]\d)/#
   }
 
-  /// 날짜로 읽지 않은 숫자 세 묶음 날짜 모양 바로 뒤의 "까지"("31/12/26까지"). 규칙의 만료일 단서로 본다(`hasRuleExpiryClue`).
+  /// 날짜로 읽지 않은 숫자 세 묶음 날짜 모양 바로 뒤의 "까지"("01/02/05까지", "01. 02. 05까지"). 규칙의 만료일 단서로 본다(`hasRuleExpiryClue`).
+  /// "까지" 가 한글이라 13 이상으로 시작하는 "31/12/26까지" 는 연·월·일로 읽혀(`DateMention.isKoreanText`) 날짜 뒤 "까지" 로 잡힌다.
   private static var unreadNumericDeadlinePattern: Regex<Substring> {
-    #/\d{1,4}[./\-]\d{1,2}[./\-]\d{1,4}\s*까지/#
+    #/(?:\d{1,4}[./\-]\d{1,2}[./\-]\d{1,4}|\d{2}\.\s*\d{1,2}\.\s*\d{1,2})\s*까지/#
   }
 
   /// 영문 월 이름 + 숫자("Dec 31, 2026", "dec.31"). 긴 이름부터 대조한다.
@@ -84,9 +87,12 @@ extension GifticonExtractor {
   /// 규칙이 비운 필드 중 모델로 채울 수 있는 것이 있는지. 둘 다 찾았거나, 비운 필드가 규칙의 판단으로 막혀 있으면
   /// (만료일: 만료일 라벨 줄·"까지" 기한·상대 기간이 있음. 교환처: 교환처 라벨 줄이나 라벨 없는 교환처 후보가 있음) false 라 모델에 묻지 않는다.
   /// 줄이 없어도 false 다(대조할 원문이 없어 어떤 답도 확인을 통과할 수 없다).
+  /// 두 자리 연도는 `extract` 처럼 줄의 한글 여부로 읽는다(`DateMention.withContext`. 달력이 없어 월·일 순서는 기본값이다).
   public static func needsModelFill(_ info: GifticonInfo, textLines: [RecognizedTextLine]) -> Bool {
-    !textLines.isEmpty && ((info.expiryDate == nil && !self.hasRuleExpiryClue(textLines))
-      || (info.redemptionPlace == nil && !self.hasRuleRedemptionPlaceClue(textLines)))
+    DateMention.withContext(calendar: nil, lines: textLines) {
+      !textLines.isEmpty && ((info.expiryDate == nil && !self.hasRuleExpiryClue(textLines))
+        || (info.redemptionPlace == nil && !self.hasRuleRedemptionPlaceClue(textLines)))
+    }
   }
 
   /// `info` 의 nil 필드만, 원문으로 확인한 모델 답으로 채운다. 규칙이 찾은 필드는 그대로 둔다.
@@ -101,17 +107,17 @@ extension GifticonExtractor {
     calendar: Calendar
   ) -> GifticonInfo {
     let reference = referenceDate.map { LocalDate($0, calendar: calendar) }
-    // `extract` 와 같은 지역 날짜 순서로 원문 날짜를 읽는다(`DateMention.order`).
-    let modelExpiry = info.expiryDate == nil
-      ? answer.expiryText.flatMap { text in
-        DateMention.withOrder(of: calendar) {
-          self.modelExpiryDate(answer: text, lines: textLines, reference: reference)
-        }
-      }
-      : nil
-    let modelPlace = info.redemptionPlace == nil
-      ? answer.redemptionPlace.flatMap { self.modelRedemptionPlace(answer: $0, lines: textLines) }
-      : nil
+    // `extract` 와 같은 지역 날짜 순서·한글 여부로 원문 날짜를 읽는다(`DateMention.withContext`).
+    let (modelExpiry, modelPlace) = DateMention.withContext(calendar: calendar, lines: textLines) {
+      (
+        info.expiryDate == nil
+          ? answer.expiryText.flatMap { self.modelExpiryDate(answer: $0, lines: textLines, reference: reference) }
+          : nil,
+        info.redemptionPlace == nil
+          ? answer.redemptionPlace.flatMap { self.modelRedemptionPlace(answer: $0, lines: textLines) }
+          : nil
+      )
+    }
     var filled = info.modelFilledFields
     if modelExpiry != nil {
       filled.insert(.expiryDate)
@@ -143,7 +149,7 @@ extension GifticonExtractor {
 
   // MARK: - 만료일
 
-  /// 규칙이 만료일 단서를 봤는지: 만료일 라벨 줄, "까지" 붙은 날짜(모호해 날짜로 읽지 않은 "31/12/26까지" 포함), 상대 기간 중
+  /// 규칙이 만료일 단서를 봤는지: 만료일 라벨 줄, "까지" 붙은 날짜(날짜로 읽지 않은 "01/02/05까지" 포함), 상대 기간 중
   /// 하나라도 있다.
   /// 규칙은 이 단서로 만료일을 찾거나 모호해서 일부러 비운다. 모델이 그 판단을 덮지 않게 한다.
   static func hasRuleExpiryClue(_ lines: [RecognizedTextLine]) -> Bool {
