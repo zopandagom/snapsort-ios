@@ -255,6 +255,30 @@ extension GifticonExtractorTests {
     #expect(self.extract([line("Redeem at", y: 0.5), line(below, y: 0.55)]).redemptionPlace == nil)
   }
 
+  @Test("영어 라벨로 시작하는 낱말의 상호는 모델 교환처 답으로 받는다", arguments: ["Express Mart", "Expedia"])
+  func acceptsModelPlaceStartingLikeEnglishLabel(_ place: String) {
+    let filled = GifticonExtractor.filling(
+      GifticonInfo(expiryDate: nil, redemptionPlace: nil),
+      with: GifticonModelAnswer(expiryText: nil, redemptionPlace: place),
+      from: [line(place, y: 0.3), line("Thank you!", y: 0.5)],
+      referenceDate: Self.referenceDate,
+      calendar: Self.calendar
+    )
+    #expect(filled.redemptionPlace == place)
+  }
+
+  @Test("영어 라벨 낱말로 시작하는 모델 교환처 답은 받지 않는다", arguments: ["Expires", "Exp. Date", "Redeem at"])
+  func rejectsModelPlaceStartingWithEnglishLabel(_ answer: String) {
+    let filled = GifticonExtractor.filling(
+      GifticonInfo(expiryDate: nil, redemptionPlace: nil),
+      with: GifticonModelAnswer(expiryText: nil, redemptionPlace: answer),
+      from: [line(answer, y: 0.3)],
+      referenceDate: Self.referenceDate,
+      calendar: Self.calendar
+    )
+    #expect(filled.redemptionPlace == nil)
+  }
+
   // MARK: - 도우미
 
   static func calendar(locale: String) -> Calendar {
