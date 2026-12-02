@@ -1,0 +1,9 @@
+# 영어(en-US) 스토어 스크린샷 캡션 (docs/CONVENTIONS.md §5). scripts/store-captions.tsv(ko)와 같은 줄기·같은 순서다(줄기의 단일 출처는 ko 파일).
+# <파일 이름 줄기>\t<첫 줄>\t<둘째 줄(선택, 강조색)>. 줄기는 fastlane/screenshots/en-US/<줄기>.png 이름이다.
+# 스토어 문구라 '기프티콘'·'gifticon' 을 쓰지 않고 쿠폰은 일반어로 쓴다. 지원 범위를 좁히는 표현(언어·나라)은 넣지 않는다 (scripts/check-store-metadata.py 가 금지어를 검사).
+01-similar-photos	Similar photos,	cleared in one go
+02-trip	Your trips,	sorted into folders
+03-home	Every photo	finds its place
+04-gifticons	Mobile coupons,	never miss an expiry
+05-gifticon-detail	Big barcodes,	see where to redeem
+06-search	Find the text	inside your photos

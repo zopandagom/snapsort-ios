@@ -3,7 +3,7 @@
 # 중간 커밋은 의미 단위로 나눠 빌드가 깨질 수 있으므로 검사하지 않는다 (docs/CONVENTIONS.md §5).
 # /pr 이 push 직전에 실행한다.
 # 사용: verify-head.sh [base]   (기본: origin/main)
-#   - 빌드에 영향을 주는 파일: make lint && make test
+#   - 빌드에 영향을 주는 파일, make test 가 레포 코드에 돌리는 현지화 검사(scripts/check-localization.py): make lint && make test
 #   - .githooks/: make test-hooks
 #   - scripts/, 가리기 스크립트가 읽는 ClassificationRules.swift·픽스처, 스토어 검사가 읽는 fastlane/metadata·screenshots·site/support, 화면 키 대조 테스트가 읽는 Example StoreScreenshots.swift, 합성 테스트가 읽는 캡션 글꼴(DesignSystem Resources/Fonts),
 #     타깃이 있는 Makefile: make test-scripts
@@ -24,7 +24,7 @@ git rev-parse --verify -q "$base^{commit}" >/dev/null || { echo "base 를 찾을
 
 subject=$(git log -1 --format='%h %s' HEAD)
 files=$(git diff --name-only "$base"...HEAD)
-build_paths='^(Projects/|Tuist/|Workspace\.swift|Tuist\.swift|Makefile|\.mise\.toml|\.swiftlint\.yml|\.swiftformat)'
+build_paths='^(Projects/|Tuist/|Workspace\.swift|Tuist\.swift|Makefile|\.mise\.toml|\.swiftlint\.yml|\.swiftformat|scripts/check-localization\.py)'
 checks=()
 grep -Eq "$build_paths" <<<"$files" && checks+=("make lint" "make test")
 grep -q '^\.githooks/' <<<"$files" && checks+=("make test-hooks")
