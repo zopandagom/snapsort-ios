@@ -48,6 +48,19 @@ class MaskLineTests(unittest.TestCase):
         self.assertEqual(masked("오후 3:12"), "오후 3:12")
         self.assertEqual(masked("1오후 3:12"), "1오후 3:12")
 
+    def test_keeps_whole_line_english_chat_timestamp(self):
+        self.assertEqual(masked("3:12 PM"), "3:12 PM")
+        self.assertEqual(masked("11:05 a.m."), "11:05 a.m.")
+        self.assertEqual(masked("Read 3:12 PM"), "○○○○ ○○○○ ○○")
+
+    def test_keeps_english_keyword_only_at_word_boundary(self):
+        """영문 키워드는 분류기와 같게 앞뒤가 낱말 경계일 때만 남긴다."""
+        self.assertEqual(masked("Add to Cart"), "Add to Cart")
+        self.assertEqual(masked("Get directions!"), "○○○ directions○")
+        self.assertEqual(masked("bitmap transition"), "○○○○○○ ○○○○○○○○○○")
+        self.assertEqual(masked("지도checkout"), "지도○○○○○○○○")
+        self.assertEqual(masked("Gift Cards"), "Gift Card○")
+
     def test_masks_timestamp_inside_sentence(self):
         self.assertEqual(masked("미사 오전 11:30"), "○○ ○○ ○○○○○")
         self.assertEqual(masked("9:41"), "○○○○")
@@ -85,11 +98,12 @@ class RulesTests(unittest.TestCase):
         self.assertIn("유효기간", KEYWORDS)
         self.assertIn("메시지입력", KEYWORDS)
         self.assertTrue(TIMESTAMP.fullmatch("오후3:12"))
+        self.assertTrue(TIMESTAMP.fullmatch("3:12pm"))
         self.assertTrue(COUPON.fullmatch("1234-5678-9012"))
 
     def test_reads_every_rule_keyword(self):
         """주석·타입 선언 말고 규칙 호출마다 키워드를 읽는다 (규칙 하나를 빠뜨리면 그 키워드가 가려진다)."""
-        for keyword in ["교환처", "승인번호", "문자메시지", "장바구니", "길찾기"]:
+        for keyword in ["교환처", "승인번호", "문자메시지", "장바구니", "길찾기", "giftcard", "addtocart", "directions"]:
             self.assertIn(keyword, KEYWORDS)
 
     def test_fails_when_a_rule_keywords_is_not_a_literal(self):
