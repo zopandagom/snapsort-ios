@@ -62,25 +62,22 @@ struct DateMention {
       (1 ... 12).contains(self.month) && (1 ... 31).contains(self.day)
     }
 
-    /// 두 자리 연도가 13 이상(2013년 이후)인지. 빗금 두 자리 연도 해석에서 2000~2012년은 쿠폰 날짜로 보지 않는다.
+    /// 두 자리 연도가 13 이상(2013년 이후)인지. 두 자리 연도 숫자 날짜 해석(구분 기호와 상관없이)에서 2000~2012년은 쿠폰 날짜로 보지 않는다.
     var isCouponYear: Bool {
       self.year > 12
     }
   }
 
   /// 숫자만 적어 월·일 순서가 모호한 날짜("03/04/2027", "01/02/26")를 읽는 순서.
-  /// 추출 진입점(`GifticonExtractor.extract`·`filling`)이 넘겨받은 달력의 지역으로 정해 그 호출 안에서만 묶는다(`withOrder(of:_:)`).
+  /// 추출 진입점(`GifticonExtractor.extract`·`filling`·`needsModelFill`)이 그 호출 안에서만 묶는다(`withContext`).
+  /// `extract`·`filling` 은 넘겨받은 달력의 지역으로 정하고, 달력이 없는 `needsModelFill` 과 묶지 않은 호출(테스트의 직접 호출)은
+  /// 기본값(연·월·일, 월이 일보다 앞)이다.
   /// 날짜를 찾는 함수가 여러 겹의 규칙 함수 안에서 불려 인자로 넘기면 모든 규칙 함수의 모양이 바뀌므로, 호출 범위로 묶는
-  /// 태스크 로컬 값으로 둔다. 묶지 않은 호출(날짜가 있는지만 보는 판정, 테스트의 직접 호출)은 기본값(연·월·일, 월이 일보다 앞)을 쓴다.
+  /// 태스크 로컬 값으로 둔다.
   @TaskLocal static var order: Order = .yearMonthDay
 
-  /// `calendar` 의 지역 날짜 순서로 `order` 를 묶고 `body` 를 실행한다.
-  static func withOrder<T>(of calendar: Calendar, _ body: () throws -> T) rethrows -> T {
-    try self.$order.withValue(Order(locale: calendar.locale), operation: body)
-  }
-
   /// 원문에서 날짜 모양을 찾는다. 적힌 순서이고 서로 겹치지 않는다(겹치면 연도를 읽은 것, 앞에서 시작한 것, 긴 것 순, `isBefore`).
-  /// - 연도가 앞인 숫자 날짜("2026.12.31", "26-12-31", "2026. 12. 31", "2026년 12월 31일")와 "12월 31일".
+  /// - 연도가 앞인 숫자 날짜("2026.12.31", "26-12-31", "2026. 12. 31", "26. 12. 31", "2026년 12월 31일")와 "12월 31일".
   /// - 연도가 끝인 숫자 날짜("12/31/2026", "31.12.2026"). 월·일 중 하나로만 읽히면 그것, 둘 다 되면 `order` 다.
   /// - 영문 월 이름 날짜("Dec 31, 2026", "December 31st 2026", "Dec 31", "31 Dec 2026", "31st December", "2026 Dec 31").
   ///   월 이름 앞이 영문자이거나("decaf 3") 뒤에 영문자가 붙으면("Mart 24") 아니다. 월과 연도만("Dec 2026")은 날짜가 아니다.
@@ -88,7 +85,8 @@ struct DateMention {
   /// 공백은 경계로 남으므로 "2026.12.31 23:59" 의 시각은 날짜를 막지 않는다.
   static func mentions(in text: String) -> [DateMention] {
     let order = self.order
-    let found = self.yearFirstMentions(in: text, order: order) + self.yearLastMentions(in: text, order: order)
+    let found = self.yearFirstMentions(in: text, order: order, isKoreanText: self.isKoreanText)
+      + self.yearLastMentions(in: text, order: order)
       + self.englishMentions(in: text)
     var result: [DateMention] = []
     for mention in found.sorted(by: Self.isBefore)
@@ -119,7 +117,7 @@ struct DateMention {
   // MARK: - 숫자 날짜
 
   /// 연도가 앞인 숫자 날짜와 "12월 31일".
-  private static func yearFirstMentions(in text: String, order: Order) -> [DateMention] {
+  private static func yearFirstMentions(in text: String, order: Order, isKoreanText: Bool) -> [DateMention] {
     // "2026년 12월 31일까지"처럼 뒤에 붙은 말을 보도록 "일"까지 날짜에 넣는다. "일"이 없으면 뒤 공백은 넣지 않는다.
     let pattern =
       #/(\d{4}|\d{2})\s*[./\-년]\s*(\d{1,2})\s*[./\-월]\s*(\d{1,2})(?:\s*일)?|(\d{1,2})\s*월\s*(\d{1,2})\s*일/#
@@ -134,13 +132,14 @@ struct DateMention {
           guard first < 100 else {
             return DateMention(match: match, year: first, month: second, day: third)
           }
-          // 두 자리 연도는 "26.12.31" 처럼 같은 구분 기호로 붙여 쓴 것과 "26년 12월 31일" 만 날짜로 본다
-          // ("01.01 - 12.31" 을 2001-01-12 로 읽지 않는다).
+          // 두 자리 연도는 "26.12.31" 처럼 같은 구분 기호로 붙여 쓴 것, 점 뒤만 띄어 쓴 "26. 12. 31", "26년 12월 31일" 만
+          // 날짜로 본다("01.01 - 12.31" 을 2001-01-12 로 읽지 않는다).
           guard self.isUnambiguousTwoDigitYearDate(output[0].substring ?? "") else { return nil }
           guard let reading = self.twoDigitYearReading(
             [first, second, third],
             text: output[0].substring ?? "",
-            order: order
+            order: order,
+            isKoreanText: isKoreanText
           )
           else { return nil }
           return DateMention(match: match, year: 2000 + reading.year, month: reading.month, day: reading.day)
@@ -148,41 +147,6 @@ struct DateMention {
         guard let month = number(4), let day = number(5) else { return nil }
         return DateMention(match: match, year: nil, month: month, day: day)
       }
-  }
-
-  /// 두 자리 연도 세 묶음을 읽은 연·월·일. 모호해 정할 수 없으면 nil(날짜로 보지 않는다).
-  /// - "년"·"월"을 적었거나 구분 기호가 점·줄표면("26.12.31", "26-12-31") 연·월·일이다(한국·ISO 식. 기존 결과 그대로).
-  /// - 빗금이면("12/31/26", "31/12/26", "26/12/31") 첫 숫자로 후보를 나눈다. 어느 분기든 연도가 2000~2012년(두 자리 12 이하)인
-  ///   해석은 쿠폰 날짜로 보지 않아 후보에서 뺀다(`isCouponYear`).
-  ///   - 12 이하: 월·일·연과 일·월·연(연·월·일이면 2000~2012년이라 빠진다). 미국·영국식이 섞이는 자리라
-  ///     지역의 월·일 순서(한국·미국은 월이 앞)를 따르고, 그 해석이 그럴듯하지 않으면 다른 해석이 그럴 때 그것이다.
-  ///   - 13 이상: 연·월·일(한국식 "26/12/31")과 일·월·연(영국식 "31/12/26"). 어느 지역에서든 섞여 들어올 수 있고 틀리면 몇 년
-  ///     어긋나므로 지역 순서로 고르지 않는다. 한 해석만 그럴듯할 때 그것이고, 둘 다 그럴듯하면 비운다(틀린 날짜보다 비운다).
-  ///     한국식 "26/01/05" 의 일·월·연(2005-01-26)은 연도로 빠져 2026-01-05 다.
-  /// 일이 달력에 없는("26.02.30") 것은 다른 순서로 바꿔 읽지 않는다(틀린 날짜가 된다).
-  private static func twoDigitYearReading(_ numbers: [Int], text: Substring, order: Order) -> Reading? {
-    guard !text.contains("년"), !text.contains("월"), text.contains("/") else {
-      return Order.yearMonthDay.reading(numbers)
-    }
-    let startsWithMonthOrDay = numbers[0] <= 12
-    let candidates: [Order] = startsWithMonthOrDay ? [.monthDayYear, .dayMonthYear] : [.yearMonthDay, .dayMonthYear]
-    if startsWithMonthOrDay {
-      let preferred: Order = order.isMonthBeforeDay ? .monthDayYear : .dayMonthYear
-      if preferred.reading(numbers).isPlausible, preferred.reading(numbers).isCouponYear {
-        return preferred.reading(numbers)
-      }
-    }
-    let plausible = candidates.map { $0.reading(numbers) }.filter { $0.isPlausible && $0.isCouponYear }
-    return plausible.count == 1 ? plausible[0] : nil
-  }
-
-  /// 두 자리 연도 날짜로 읽어도 되는지: 공백 없이 같은 구분 기호 둘로 이었거나("26.12.31") "년"·"월"을 모두 적었다("26년 12월 31일").
-  private static func isUnambiguousTwoDigitYearDate(_ text: Substring) -> Bool {
-    if text.contains("년"), text.contains("월") {
-      return true
-    }
-    let separators = text.filter { !$0.isNumber && $0 != "일" }
-    return separators.count == 2 && Set(separators).count == 1
   }
 
   /// 연도(네 자리)가 끝인 숫자 날짜("12/31/2026", "31.12.2026", "1 - 2 - 2027"). 두 구분 기호가 같아야 한다.
