@@ -2,7 +2,7 @@ import ProjectDescription
 
 public enum Env {
   public static let appName = "SnapSort"
-  /// 홈 화면·알림에 보이는 이름. 타깃·모듈 이름(`appName`)과 따로 둔다. 영어 이름(Ganjik)은 App 의 `Resources/InfoPlist.xcstrings` 에 있다.
+  /// 홈 화면·알림에 보이는 이름. 타깃·모듈 이름(`appName`)과 따로 둔다. 영어 이름(Kipsy)은 App 의 `Resources/InfoPlist.xcstrings` 에 있다.
   public static let displayName = "간직함"
   public static let bundleIdPrefix = "com.zopandagom.snapsort"
   public static let destinations: Destinations = [.iPhone]
@@ -16,6 +16,19 @@ public enum Env {
   public static let marketingVersion = "1.0.0"
   public static let currentProjectVersion = "1"
 
+  /// 개발 지역. 지원하지 않는 언어(일본어 등)의 기기는 이 언어로 떨어진다(docs/ARCHITECTURE.md §2 빌드 설정).
+  static let developmentRegion = "en"
+  /// 앱이 지원하는 언어. 앱·위젯·Example 의 Info.plist `CFBundleLocalizations` 와 프로젝트 known regions 의 단일 출처.
+  /// 메인 번들에 이 목록이 있어야 `Locale.current`·모듈 번들의 언어 선택이 기기 언어를 따른다.
+  static let localizations: [String] = ["ko", "en"]
+  static let projectOptions: Project.Options = .options(
+    defaultKnownRegions: ["en", "ko"],
+    developmentRegion: Self.developmentRegion
+  )
+  static let localizationsInfoPlist: [String: Plist.Value] = [
+    "CFBundleLocalizations": .array(Self.localizations.map { .string($0) }),
+  ]
+
   static let baseSettings: SettingsDictionary = [
     "SWIFT_VERSION": "6.0",
     "SWIFT_STRICT_CONCURRENCY": "complete",
@@ -24,6 +37,8 @@ public enum Env {
     "DEVELOPMENT_TEAM": .string(Self.developmentTeam),
     "MARKETING_VERSION": .string(Self.marketingVersion),
     "CURRENT_PROJECT_VERSION": .string(Self.currentProjectVersion),
+    // 컴파일러가 현지화 키(형식 지정자까지 정확한 값)를 .stringsdata 로 낸다. scripts/check-localization.py 가 읽는다.
+    "SWIFT_EMIT_LOC_STRINGS": "YES",
   ]
 
   /// 앱·위젯 Info.plist 의 버전을 빌드 설정에서 읽게 한다(Tuist 기본은 리터럴 1.0/1). 둘이 다르면 업로드가 거절된다.
@@ -69,7 +84,7 @@ public extension Project {
   static func app(infoPlist: [String: Plist.Value], dependencies: [TargetDependency]) -> Project {
     Project(
       name: "App",
-      options: .options(defaultKnownRegions: ["ko", "en"], developmentRegion: "ko"),
+      options: Env.projectOptions,
       settings: .settings(base: Env.baseSettings),
       targets: [
         .target(
@@ -78,18 +93,19 @@ public extension Project {
           product: .app,
           bundleId: Env.bundleIdPrefix,
           deploymentTargets: Env.deploymentTargets,
-          infoPlist: .extendingDefault(with: infoPlist.merging(Env.versionInfoPlist.merging([
-            "UILaunchScreen": [:],
-            // 수출 규정: 표준 암호화(HTTPS 등 OS 제공)만 쓰거나 쓰지 않는다. 위젯은 앱 번들 안이라 앱 값이 적용된다.
-            "ITSAppUsesNonExemptEncryption": false,
-            Env.appGroupInfoKey: .string(Env.appGroupIdentifier),
-            // 분류 BG 처리 작업(충전 중)과 계속 처리 작업(사용자 시작). 식별자는 App 이 이 목록에서 읽는다.
-            "BGTaskSchedulerPermittedIdentifiers": [
-              .string(Env.backgroundIndexingTaskIdentifier),
-              .string(Env.continuedIndexingTaskIdentifierPattern),
-            ],
-            "UIBackgroundModes": ["processing"],
-          ]) { $1 }) { $1 }),
+          infoPlist: .extendingDefault(with: infoPlist
+            .merging(Env.versionInfoPlist.merging(Env.localizationsInfoPlist) { $1 }.merging([
+              "UILaunchScreen": [:],
+              // 수출 규정: 표준 암호화(HTTPS 등 OS 제공)만 쓰거나 쓰지 않는다. 위젯은 앱 번들 안이라 앱 값이 적용된다.
+              "ITSAppUsesNonExemptEncryption": false,
+              Env.appGroupInfoKey: .string(Env.appGroupIdentifier),
+              // 분류 BG 처리 작업(충전 중)과 계속 처리 작업(사용자 시작). 식별자는 App 이 이 목록에서 읽는다.
+              "BGTaskSchedulerPermittedIdentifiers": [
+                .string(Env.backgroundIndexingTaskIdentifier),
+                .string(Env.continuedIndexingTaskIdentifierPattern),
+              ],
+              "UIBackgroundModes": ["processing"],
+            ]) { $1 }) { $1 }),
           buildableFolders: ["Sources", "Resources"],
           entitlements: Env.appGroupEntitlements,
           dependencies: dependencies
@@ -103,7 +119,7 @@ public extension Project {
   static func appExtension(_ appExtension: AppExtension, dependencies: [TargetDependency]) -> Project {
     Project(
       name: appExtension.rawValue,
-      options: .options(defaultKnownRegions: ["ko", "en"], developmentRegion: "ko"),
+      options: Env.projectOptions,
       settings: .settings(base: Env.baseSettings),
       targets: [
         .target(
@@ -112,7 +128,7 @@ public extension Project {
           product: .appExtension,
           bundleId: Env.bundleId(appExtension.rawValue),
           deploymentTargets: Env.deploymentTargets,
-          infoPlist: .extendingDefault(with: Env.versionInfoPlist.merging([
+          infoPlist: .extendingDefault(with: Env.versionInfoPlist.merging(Env.localizationsInfoPlist) { $1 }.merging([
             "CFBundleDisplayName": .string(Env.displayName),
             "NSExtension": [
               "NSExtensionPointIdentifier": "com.apple.widgetkit-extension",
@@ -145,6 +161,7 @@ public extension Project {
     let otherTestings = clients.map { TargetDependency.client(testing: $0) }
     return Project(
       name: client.rawValue,
+      options: Env.projectOptions,
       settings: .settings(base: Env.baseSettings),
       targets: [
         .module(name: client.interface, sources: "Interface", dependencies: shared + interfaceDependencies),
@@ -171,22 +188,27 @@ public extension Project {
   /// - Parameters:
   ///   - clients: Feature 가 사용하는 Client. Feature 에는 Interface 가, Tests·Example 에는 Testing 이 연결된다.
   ///   - shared: Feature 가 사용하는 Shared 모듈. Feature·Tests·Example 모두에 연결된다.
+  ///   - hasResources: `Resources` 폴더(사용자 문구 `Localizable.xcstrings` 등)를 함께 넣는다. Tuist 가 리소스 번들과
+  ///     `Bundle.module` 을 만들고, 이 Feature 를 쓰는 앱·위젯·Example 에 번들을 담는다.
   static func feature(
     _ feature: Feature,
     clients: [Client] = [],
-    shared: [Shared] = []
+    shared: [Shared] = [],
+    hasResources: Bool = false
   ) -> Project {
     let testing = clients.map { TargetDependency.client(testing: $0) }
     let shared = shared.map { TargetDependency.shared($0) }
     return Project(
       name: feature.name,
-      // App 과 같은 개발 언어. Example 앱의 Locale.current·시스템 날짜 서식이 실제 앱처럼 한국어가 된다.
-      options: .options(defaultKnownRegions: ["ko", "en"], developmentRegion: "ko"),
+      // App 과 같은 개발 언어·언어 목록. Example 도 Info.plist `CFBundleLocalizations` 가 있어 실제 앱처럼
+      // 시뮬레이터 언어(실행 인자 `-AppleLanguages`)를 따른다(한국어 기기면 문구·날짜 서식 모두 한국어).
+      options: Env.projectOptions,
       settings: .settings(base: Env.baseSettings),
       targets: [
         .module(
           name: feature.name,
           sources: "Sources",
+          resources: hasResources ? "Resources" : nil,
           dependencies: clients.map { .client(interface: $0) } + shared
         ),
         .tests(name: feature.tests, dependencies: [.target(name: feature.name)] + testing + shared),
@@ -196,7 +218,7 @@ public extension Project {
           product: .app,
           bundleId: Env.bundleId(feature.example),
           deploymentTargets: Env.deploymentTargets,
-          infoPlist: .extendingDefault(with: ["UILaunchScreen": [:]]),
+          infoPlist: .extendingDefault(with: Env.localizationsInfoPlist.merging(["UILaunchScreen": [:]]) { $1 }),
           buildableFolders: ["Example"],
           dependencies: [.target(name: feature.name)] + testing + shared
         ),
@@ -210,6 +232,7 @@ public extension Project {
   static func shared(_ shared: Shared, hasResources: Bool = false) -> Project {
     Project(
       name: shared.name,
+      options: Env.projectOptions,
       settings: .settings(base: Env.baseSettings),
       targets: [
         .module(name: shared.name, sources: "Sources", resources: hasResources ? "Resources" : nil, dependencies: []),

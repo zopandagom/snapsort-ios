@@ -6,6 +6,8 @@ WORKSPACE := SnapSort.xcworkspace
 SCHEME ?= SnapSort-Workspace
 DESTINATION ?= platform=iOS Simulator,name=iPhone 17,OS=latest
 RESULT_BUNDLE := build/TestResults.xcresult
+# build·test 의 DerivedData. 현지화 검사(scripts/check-localization.py)가 컴파일러 .stringsdata 를 여기서 읽는다.
+DERIVED_DATA := build/DerivedData
 
 # fastlane 이 업데이트 확인·사용 통계로 네트워크에 나가지 않게 한다.
 export FASTLANE_SKIP_UPDATE_CHECK := 1
@@ -31,6 +33,7 @@ project:
 build: project
 	set -o pipefail && $(MISE) xcodebuild build \
 		-workspace $(WORKSPACE) -scheme $(SCHEME) -destination '$(DESTINATION)' \
+		-derivedDataPath $(DERIVED_DATA) \
 		CODE_SIGNING_ALLOWED=NO | $(MISE) xcbeautify
 
 test: project
@@ -39,8 +42,11 @@ test: project
 	$(MAKE) --no-print-directory test-release-tag
 	set -o pipefail && $(MISE) xcodebuild test \
 		-workspace $(WORKSPACE) -scheme $(SCHEME) -destination '$(DESTINATION)' \
+		-derivedDataPath $(DERIVED_DATA) \
 		-resultBundlePath $(RESULT_BUNDLE) \
 		CODE_SIGNING_ALLOWED=NO | $(MISE) xcbeautify
+	# 현지화 빠짐 검사(번역 경로 밖 한국어·bundle: .module·카탈로그 ko/en). 위 테스트 빌드의 stringsdata 를 읽는다
+	python3 -I scripts/check-localization.py --derived-data $(DERIVED_DATA)
 
 ## git 훅 동작 테스트: 임시 레포에서 main 커밋·머지 커밋·push 차단과 기능 브랜치 통과 확인 (make test 가 포함)
 test-hooks:
@@ -51,7 +57,7 @@ test-release-tag:
 	./.github/scripts/test-check-release-tag.sh
 	./.github/scripts/test-release-notes.sh
 
-## scripts/ 의 개발 스크립트 테스트 (scripts/·Makefile 이나 스크립트가 읽는 파일 — 분류 규칙·픽스처, 스토어 메타데이터·스크린샷·지원 페이지, Example 스토어 화면 표, 캡션 글꼴 — 이 바뀌면 /pr 이 실행. make test·CI 에는 들지 않는다)
+## scripts/ 의 개발 스크립트 테스트 (현지화 검사 단위 테스트 포함. scripts/·Makefile 이나 스크립트가 읽는 파일 — 분류 규칙·픽스처, 스토어 메타데이터·스크린샷·지원 페이지, Example 스토어 화면 표, 캡션 글꼴 — 이 바뀌면 /pr 이 실행. make test·CI 에는 들지 않는다)
 ## 시스템 python3(3.9)는 찾은 테스트가 0개여도 성공으로 끝나므로, 0개면 실패로 본다.
 test-scripts:
 	@out=$$(python3 -I -m unittest discover -s scripts -p 'test_*.py' 2>&1); status=$$?; echo "$$out"; \
@@ -63,7 +69,7 @@ mask-samples:
 	$(if $(FILE),,$(error FILE=<초안.json> 이 필요합니다))
 	python3 -I scripts/mask-samples.py "$(FILE)"
 
-## 스토어 스크린샷 6장을 만든다 (iPhone 17 Pro Max 시뮬레이터, docs/CONVENTIONS.md §5). make test·CI 에는 들지 않는다
+## 스토어 스크린샷을 언어별(ko·en-US) 6장씩 만든다 (iPhone 17 Pro Max 시뮬레이터, docs/CONVENTIONS.md §5). make test·CI 에는 들지 않는다
 store-screenshots: project
 	./scripts/store-screenshots.sh
 
