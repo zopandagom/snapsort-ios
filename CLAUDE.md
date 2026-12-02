@@ -18,7 +18,7 @@ Debug 빌드 전용 개발 도구는 CONVENTIONS §4.
 | `make lint` / `make format` | SwiftFormat + SwiftLint (아키텍처 규칙 포함) |
 | `make test` | 전체 모듈 빌드 + 테스트 (`SnapSort-Workspace` 스킴, 테스트 언어 ko, iPhone 17 시뮬레이터) + 현지화 빠짐 검사(`scripts/check-localization.py`) + git 훅 테스트 + 출시 스크립트 테스트 |
 | `make test-hooks` | git 훅 동작 테스트: 임시 레포에서 main 커밋·머지 커밋·push 차단과 기능 브랜치 통과 확인 |
-| `make test-release-tag` | 출시 스크립트 테스트: 태그 검사(`vX.Y.Z` 형식과 태그 커밋이 main 에 있는지)와 Release 노트 PR 목록 |
+| `make test-release-tag` | 출시 스크립트 테스트: 태그 검사(`vX.Y.Z` 형식과 태그 커밋이 main 에 있는지), Release 노트 PR 목록, 스토어 URL 검사(가짜 curl) |
 | `make lanes` | fastlane lane 목록 (`Gemfile`·`Fastfile` 이 읽히는지 확인) |
 | `make release-ipa` | 출시 빌드의 archive + export 만 (`RELEASE_VERSION=1.0.0 RELEASE_BUILD_NUMBER=1 make release-ipa`, 업로드 없음) |
 | 출시 | **사용자가 지시할 때만.** `vX.Y.Z` 태그 push → `release.yml` 이 `make release` 로 업로드·심사 제출하고 GitHub Release 노트(AI 요약 + PR 목록)를 게시 (CONVENTIONS §5 태그 출시) |
