@@ -15,5 +15,6 @@ let project = Project.feature(
     .tripPlace,
     .backgroundIndexing,
   ],
-  shared: [.core, .designSystem]
+  shared: [.core, .designSystem],
+  hasResources: true
 )

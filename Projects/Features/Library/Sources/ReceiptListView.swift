@@ -32,12 +32,12 @@ public struct ReceiptListView: View {
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) {
           Menu {
-            Picker("묶기", selection: self.$grouping) {
-              Text("월별").tag(ReceiptGrouping.month)
-              Text("가게별").tag(ReceiptGrouping.store)
+            Picker(String(localized: "묶기", bundle: .module), selection: self.$grouping) {
+              Text("월별", bundle: .module).tag(ReceiptGrouping.month)
+              Text("가게별", bundle: .module).tag(ReceiptGrouping.store)
             }
           } label: {
-            Label("묶기", toolbarIcon: .group)
+            Label(String(localized: "묶기", bundle: .module), toolbarIcon: .group)
               // 루트 `snapTheme()` 의 본문 글자색을 물려받으면 유리 툴바 Menu 가 흰색으로 그린다.
               .foregroundStyle(.tint)
           }
@@ -53,13 +53,13 @@ public struct ReceiptListView: View {
     case .loading:
       SnapLoadingDots()
     case .failed:
-      StatusMessageView("영수증을 불러오지 못했습니다", symbol: .warning) {
+      StatusMessageView(String(localized: "영수증을 불러오지 못했습니다", bundle: .module), symbol: .warning) {
         self.model.retryButtonTapped()
       }
     case let .loaded(items):
       let sections = ReceiptListSections.sections(of: items, grouping: self.grouping, calendar: self.model.calendar)
       if sections.isEmpty {
-        StatusMessageView(empty: "영수증이 없어요")
+        StatusMessageView(empty: String(localized: "영수증이 없어요", bundle: .module))
       } else if self.categoryModel.category != .receipt {
         // 지난 카테고리의 썸네일 칸이 이 화면 칸을 막지 않게, 썸네일 칸을 넘겨받은 뒤에 줄을 그린다(`CategoryView.content` 와 같은 이유).
         SnapLoadingDots()
@@ -103,7 +103,7 @@ public struct ReceiptListView: View {
             self.rows(section.items)
           } header: {
             ReceiptSectionHeader(
-              title: Text(verbatim: "\(self.storeTitle(section)) · \(section.items.count)장"),
+              title: Text("\(self.storeTitle(section)) · \(section.items.count)장", bundle: .module),
               totals: section.kind == .checking ? nil : section.totals
             )
           } footer: {
@@ -131,16 +131,16 @@ public struct ReceiptListView: View {
   /// 섹션을 나눈 달력으로 형식화해 머리의 달이 섹션의 달과 같다.
   private func monthTitle(_ section: ReceiptMonthSection) -> Text {
     guard section.month != nil, let date = section.items.first?.asset.creationDate else {
-      return Text("날짜 없음")
+      return Text("날짜 없음", bundle: .module)
     }
     return Text(date, format: ReceiptDateText.monthStyle(calendar: self.model.calendar))
   }
 
   private func storeTitle(_ section: ReceiptStoreSection) -> String {
     switch section.kind {
-    case .store: section.storeName ?? "가게 모름"
-    case .unknownStore: "가게 모름"
-    case .checking: "확인 중"
+    case .store: section.storeName ?? String(localized: "가게 모름", bundle: .module)
+    case .unknownStore: String(localized: "가게 모름", bundle: .module)
+    case .checking: String(localized: "확인 중", bundle: .module)
     }
   }
 }
@@ -165,7 +165,7 @@ private struct ReceiptSectionHeader: View {
 /// 확인 중(글자 읽기 대기·추출 대기)이 있는 섹션의 안내. 돌아가는 표시 없이 정적 문구다.
 private struct ReceiptCheckingFooter: View {
   var body: some View {
-    Text("글자를 읽으면 가게와 금액을 찾습니다. iCloud 에만 있는 사진은 기기에 내려받은 뒤 확인합니다.")
+    Text("글자를 읽으면 가게와 금액을 찾습니다. iCloud 에만 있는 사진은 기기에 내려받은 뒤 확인합니다.", bundle: .module)
   }
 }
 
@@ -176,10 +176,10 @@ enum ReceiptTotalsText {
       total.amount.formatted(.currency(code: total.currency.rawValue))
     }
     if totals.unknownAmountCount > 0 {
-      parts.append("금액 모름 \(totals.unknownAmountCount)장")
+      parts.append(String(localized: "금액 모름 \(totals.unknownAmountCount)장", bundle: .module))
     }
     if totals.checkingCount > 0 {
-      parts.append("확인 중 \(totals.checkingCount)장")
+      parts.append(String(localized: "확인 중 \(totals.checkingCount)장", bundle: .module))
     }
     return parts.isEmpty ? nil : parts.joined(separator: " · ")
   }
@@ -206,10 +206,10 @@ private struct ReceiptRow: View {
       VStack(alignment: .leading, spacing: 4) {
         switch self.item.status {
         case .checking:
-          Text("확인 중")
+          Text("확인 중", bundle: .module)
             .foregroundStyle(.secondary)
         case let .extracted(info):
-          Text(info.storeName ?? "가게 모름")
+          Text(info.storeName ?? String(localized: "가게 모름", bundle: .module))
             .foregroundStyle(info.storeName == nil ? .secondary : .primary)
             .lineLimit(1)
           self.amountLine(info)
@@ -236,7 +236,7 @@ private struct ReceiptRow: View {
       }
     } else {
       HStack(spacing: 6) {
-        Text("금액 모름")
+        Text("금액 모름", bundle: .module)
           .foregroundStyle(.secondary)
         if info.isCancelled {
           ReceiptCancelledBadge()
@@ -246,7 +246,7 @@ private struct ReceiptRow: View {
   }
 
   private var dateText: Text {
-    guard let date = self.item.asset.creationDate else { return Text("날짜 없음") }
+    guard let date = self.item.asset.creationDate else { return Text("날짜 없음", bundle: .module) }
     return Text(date, format: ReceiptDateText.dayStyle(calendar: self.calendar))
   }
 }
@@ -254,12 +254,12 @@ private struct ReceiptRow: View {
 /// 취소 전표 표시. 합계에 넣지 않는다는 뜻이다.
 private struct ReceiptCancelledBadge: View {
   var body: some View {
-    Text("취소")
+    Text("취소", bundle: .module)
       .font(.snap(.caption2, weight: .bold))
       .padding(.horizontal, 6)
       .padding(.vertical, 2)
       .foregroundStyle(.secondary)
       .background(SnapColor.neutral, in: .capsule)
-      .accessibilityLabel(Text("취소한 결제"))
+      .accessibilityLabel(Text("취소한 결제", bundle: .module))
   }
 }

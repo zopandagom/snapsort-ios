@@ -30,7 +30,7 @@ extension LibraryView {
         Label(self.stoppedText, snapSymbol: .warning)
           .font(.snap(.subheadline))
         Spacer()
-        Button("다시 시도") {
+        Button(String(localized: "다시 시도", bundle: .module)) {
           self.model.retryIndexingTapped()
         }
         .buttonStyle(.snapSecondary)
@@ -46,15 +46,19 @@ extension LibraryView {
           .frame(maxWidth: .infinity)
           .padding(.bottom, 8)
         ProgressView(value: Double(doneCount), total: Double(max(progress.totalCount, 1))) {
-          Text("이미지 분류 중")
+          Text("이미지 분류 중", bundle: .module)
         } currentValueLabel: {
-          Text.snapNumbered("\(doneCount)/\(progress.totalCount)장", style: .subheadline, weight: .bold)
-            .snapRollingNumber(doneCount)
+          Text.snapNumbered(
+            String(localized: "\(doneCount)/\(progress.totalCount)장", bundle: .module),
+            style: .subheadline,
+            weight: .bold
+          )
+          .snapRollingNumber(doneCount)
         }
         .progressViewStyle(.snap(.rose))
       } footer: {
         if progress.skippedCount > 0 {
-          Text("읽지 못한 \(progress.skippedCount)장은 다음에 다시 시도합니다.")
+          Text("읽지 못한 \(progress.skippedCount)장은 다음에 다시 시도합니다.", bundle: .module)
         }
         self.continueInBackgroundNotice
       }
@@ -67,26 +71,30 @@ extension LibraryView {
           .frame(maxWidth: .infinity)
           .padding(.bottom, 8)
         ProgressView(value: Double(doneCount), total: Double(max(totalCount, 1))) {
-          Text("글자 읽는 중")
+          Text("글자 읽는 중", bundle: .module)
         } currentValueLabel: {
-          Text.snapNumbered("\(doneCount)/\(totalCount)장", style: .subheadline, weight: .bold)
-            .snapRollingNumber(doneCount)
+          Text.snapNumbered(
+            String(localized: "\(doneCount)/\(totalCount)장", bundle: .module),
+            style: .subheadline,
+            weight: .bold
+          )
+          .snapRollingNumber(doneCount)
         }
         .progressViewStyle(.snap(.lilac))
       } footer: {
-        Text("사진 분류는 끝났습니다. 기프티콘·영수증 같은 캡처는 글자를 읽으며 채웁니다.")
+        Text("사진 분류는 끝났습니다. 기프티콘·영수증 같은 캡처는 글자를 읽으며 채웁니다.", bundle: .module)
         if progress.skippedTextCount > 0 {
-          Text("글자를 읽지 못한 \(progress.skippedTextCount)장은 다음에 다시 시도합니다.")
+          Text("글자를 읽지 못한 \(progress.skippedTextCount)장은 다음에 다시 시도합니다.", bundle: .module)
         }
         if progress.skippedCount > 0 {
-          Text("읽지 못한 \(progress.skippedCount)장은 다음에 다시 시도합니다.")
+          Text("읽지 못한 \(progress.skippedCount)장은 다음에 다시 시도합니다.", bundle: .module)
         }
         self.continueInBackgroundNotice
       }
     } else if self.model.isIndexing {
       VStack(spacing: 14) {
         SnapLoadingDots()
-        Text("이미지 분류 준비 중")
+        Text("이미지 분류 준비 중", bundle: .module)
           .font(.snap(.headline, weight: .bold))
       }
       .frame(maxWidth: .infinity)
@@ -95,12 +103,15 @@ extension LibraryView {
       // 1단계·2단계 미룸은 이용자에게 같은 이유(iCloud 에만 있거나 읽을 수 없음)라 합쳐 센다.
       self.indexingCard {
         Label(
-          "읽지 못한 \(progress.skippedCount + progress.skippedTextCount)장은 다음에 다시 시도합니다",
+          String(
+            localized: "읽지 못한 \(progress.skippedCount + progress.skippedTextCount)장은 다음에 다시 시도합니다",
+            bundle: .module
+          ),
           snapSymbol: .icloudSlash
         )
         .font(.snap(.subheadline))
       } footer: {
-        Text("iCloud 에만 있거나 읽을 수 없는 사진입니다.")
+        Text("iCloud 에만 있거나 읽을 수 없는 사진입니다.", bundle: .module)
       }
     }
   }
@@ -115,9 +126,9 @@ extension LibraryView {
           SnapSparkleBurst()
         }
       VStack(alignment: .leading, spacing: 2) {
-        Text("분류 완료")
+        Text("분류 완료", bundle: .module)
           .font(.snap(.headline, weight: .bold))
-        Text("새로 분류한 사진을 카테고리에서 볼 수 있습니다.")
+        Text("새로 분류한 사진을 카테고리에서 볼 수 있습니다.", bundle: .module)
           .font(.snap(.footnote))
           .foregroundStyle(SnapColor.accent)
       }
@@ -151,16 +162,21 @@ extension LibraryView {
         Button {
           self.model.continueInBackgroundTapped()
         } label: {
-          Label("홈으로 나가도 계속", snapSymbol: .house)
+          Label(String(localized: "홈으로 나가도 계속", bundle: .module), snapSymbol: .house)
         }
         .buttonStyle(.snapSecondary)
         .font(.snap(.subheadline))
         .snapGlow()
         .padding(.top, 4)
       } else if continuable, self.model.showsContinuingInBackgroundNotice {
-        Label("홈으로 나가도 이어서 분류합니다", snapSymbol: .house, size: 18, relativeTo: .footnote)
-          .font(.snap(.footnote))
-          .foregroundStyle(.secondary)
+        Label(
+          String(localized: "홈으로 나가도 이어서 분류합니다", bundle: .module),
+          snapSymbol: .house,
+          size: 18,
+          relativeTo: .footnote
+        )
+        .font(.snap(.footnote))
+        .foregroundStyle(.secondary)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -172,9 +188,9 @@ extension LibraryView {
   private var continueInBackgroundNotice: some View {
     switch self.model.continuedIndexingNotice {
     case .tryLater:
-      Text("지금은 시작할 수 없습니다. 잠시 뒤 다시 눌러 주세요.")
+      Text("지금은 시작할 수 없습니다. 잠시 뒤 다시 눌러 주세요.", bundle: .module)
     case .unavailable:
-      Text("이 기기에서는 앱을 열어 둔 동안 분류하고, 홈으로 나가면 충전 중에 이어서 분류합니다.")
+      Text("이 기기에서는 앱을 열어 둔 동안 분류하고, 홈으로 나가면 충전 중에 이어서 분류합니다.", bundle: .module)
     case nil:
       EmptyView()
     }
@@ -182,14 +198,17 @@ extension LibraryView {
 
   /// 멈춘 단계로 고른다. 다 분석한 뒤 증분 반영 중에 멈추면 마지막 진행률이 n/n 이므로, 개수 대신 새 사진을 분류하지 못했다고 안내한다.
   var stoppedText: String {
-    guard let progress = self.model.indexingProgress else { return "분류를 마치지 못했습니다" }
+    guard let progress = self.model.indexingProgress else { return String(localized: "분류를 마치지 못했습니다", bundle: .module) }
     switch progress.phase {
     case .classifying:
-      return "분류를 마치지 못했습니다 (\(progress.indexedCount + progress.skippedCount)/\(progress.totalCount))"
+      return String(
+        localized: "분류를 마치지 못했습니다 (\(progress.indexedCount + progress.skippedCount)/\(progress.totalCount))",
+        bundle: .module
+      )
     case .recognizingText:
-      return "글자 읽기를 마치지 못했습니다 (남은 \(progress.pendingTextCount)장)"
+      return String(localized: "글자 읽기를 마치지 못했습니다 (남은 \(progress.pendingTextCount)장)", bundle: .module)
     case .finished:
-      return "새 사진을 분류하지 못했습니다"
+      return String(localized: "새 사진을 분류하지 못했습니다", bundle: .module)
     }
   }
 }

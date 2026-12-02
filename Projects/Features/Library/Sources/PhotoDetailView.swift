@@ -135,8 +135,8 @@ public struct PhotoDetailView: View {
             isCurrent: index == self.committedIndex
           )
           .containerRelativeFrame([.horizontal, .vertical])
-          .accessibilityAction(named: Text("이전 사진")) { self.move(by: -1) }
-          .accessibilityAction(named: Text("다음 사진")) { self.move(by: 1) }
+          .accessibilityAction(named: Text("이전 사진", bundle: .module)) { self.move(by: -1) }
+          .accessibilityAction(named: Text("다음 사진", bundle: .module)) { self.move(by: 1) }
         }
       }
       .scrollTargetLayout()
@@ -190,7 +190,7 @@ public struct PhotoDetailView: View {
     if let date = self.page?.asset.creationDate {
       Text(date, format: .dateTime.year().month().day().hour().minute())
     } else {
-      Text("날짜 없음")
+      Text("날짜 없음", bundle: .module)
     }
   }
 }
@@ -233,23 +233,28 @@ private struct PhotoPageView: View {
         ZoomableImageView(image: image, isCurrent: self.isCurrent)
         if image.isLocalFallback {
           // 확대 영역 밖(장 아래쪽)에 둔다.
-          Label("iCloud 원본 대신 기기에 있는 작은 버전입니다", snapSymbol: .icloud, size: 18, relativeTo: .footnote)
-            .font(.snap(.footnote))
-            .foregroundStyle(.secondary)
-            .padding(.horizontal)
+          Label(
+            String(localized: "iCloud 원본 대신 기기에 있는 작은 버전입니다", bundle: .module),
+            snapSymbol: .icloud,
+            size: 18,
+            relativeTo: .footnote
+          )
+          .font(.snap(.footnote))
+          .foregroundStyle(.secondary)
+          .padding(.horizontal)
         }
       }
     case .unavailable(.inCloudOnly):
       StatusMessageView(
-        "iCloud 에만 있는 사진입니다",
+        String(localized: "iCloud 에만 있는 사진입니다", bundle: .module),
         symbol: .icloudSlash,
-        description: "사진 앱에서 내려받으면 볼 수 있습니다."
+        description: String(localized: "사진 앱에서 내려받으면 볼 수 있습니다.", bundle: .module)
       )
     case .unavailable(.notFound):
-      StatusMessageView("보관함에 없는 사진입니다", symbol: .photoMissing)
+      StatusMessageView(String(localized: "보관함에 없는 사진입니다", bundle: .module), symbol: .photoMissing)
     case .unavailable(.failed):
       // 다시 시도는 두지 않는다. 창(지금 장 ± 1) 밖까지 갔다 오거나 닫고 다시 열면 다시 읽는다.
-      StatusMessageView("사진을 불러오지 못했습니다", symbol: .warning)
+      StatusMessageView(String(localized: "사진을 불러오지 못했습니다", bundle: .module), symbol: .warning)
     }
   }
 
@@ -257,19 +262,19 @@ private struct PhotoPageView: View {
   private var accessibilityLabel: Text {
     switch self.state {
     case .loading:
-      Text("불러오는 중")
+      Text("불러오는 중", bundle: .module)
     case let .loaded(image):
       if image.isLocalFallback {
-        Text("사진, iCloud 원본 대신 기기에 있는 작은 버전입니다")
+        Text("사진, iCloud 원본 대신 기기에 있는 작은 버전입니다", bundle: .module)
       } else {
-        Text("사진")
+        Text("사진", bundle: .module)
       }
     case .unavailable(.inCloudOnly):
-      Text("iCloud 에만 있는 사진입니다. 사진 앱에서 내려받으면 볼 수 있습니다.")
+      Text("iCloud 에만 있는 사진입니다. 사진 앱에서 내려받으면 볼 수 있습니다.", bundle: .module)
     case .unavailable(.notFound):
-      Text("보관함에 없는 사진입니다")
+      Text("보관함에 없는 사진입니다", bundle: .module)
     case .unavailable(.failed):
-      Text("사진을 불러오지 못했습니다")
+      Text("사진을 불러오지 못했습니다", bundle: .module)
     }
   }
 }
@@ -294,7 +299,7 @@ private struct CleanupDetailCheckButton: View {
       Button {
         self.model.candidateToggled(id: self.id)
       } label: {
-        Label("삭제에 포함", toolbarIcon: isSelected ? .checkOn : .checkOff)
+        Label(String(localized: "삭제에 포함", bundle: .module), toolbarIcon: isSelected ? .checkOn : .checkOff)
       }
       .accessibilityAddTraits(isSelected ? .isSelected : [])
       .sensoryFeedback(.selection, trigger: isSelected)

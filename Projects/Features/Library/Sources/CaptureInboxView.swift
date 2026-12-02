@@ -21,7 +21,7 @@ public struct CaptureInboxView: View {
   public var body: some View {
     self.contentView
       .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .navigationTitle("최근 스크린샷")
+      .navigationTitle(String(localized: "최근 스크린샷", bundle: .module))
       .snapScreenBackground()
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
@@ -76,7 +76,7 @@ public struct CaptureInboxView: View {
           }
         }
         Section {
-          StatusMessageView("스크린샷을 불러오지 못했습니다", symbol: .warning) {
+          StatusMessageView(String(localized: "스크린샷을 불러오지 못했습니다", bundle: .module), symbol: .warning) {
             self.model.retryButtonTapped()
           }
           .listRowBackground(Color.clear)
@@ -105,7 +105,7 @@ public struct CaptureInboxView: View {
       }
       if assets.isEmpty {
         Section {
-          StatusMessageView(empty: "최근 30일 동안 정리할 스크린샷이 없어요")
+          StatusMessageView(empty: String(localized: "최근 30일 동안 정리할 스크린샷이 없어요", bundle: .module))
             .listRowBackground(Color.clear)
         }
       } else {
@@ -113,7 +113,7 @@ public struct CaptureInboxView: View {
           self.currentSection(current)
         } else {
           Section {
-            Text("최근 30일 스크린샷을 모두 확인했습니다")
+            Text("최근 30일 스크린샷을 모두 확인했습니다", bundle: .module)
               .frame(maxWidth: .infinity)
               .padding(.vertical, 24)
           }
@@ -122,7 +122,7 @@ public struct CaptureInboxView: View {
           self.markedSection(assets)
         }
         Section {
-          CleanupFootnote("화면을 나가면 삭제 표시는 사라집니다.")
+          CleanupFootnote(String(localized: "화면을 나가면 삭제 표시는 사라집니다.", bundle: .module))
           CleanupFootnote(CleanupText.sizeEstimateNote)
         }
       }
@@ -147,14 +147,14 @@ public struct CaptureInboxView: View {
         Button {
           Task { await self.model.keepTapped() }
         } label: {
-          Label("보관", snapSymbol: .keep)
+          Label(String(localized: "보관", bundle: .module), snapSymbol: .keep)
             .frame(maxWidth: .infinity)
         }
         .disabled(self.model.keepingID != nil || self.model.isDeleting)
         Button(role: .destructive) {
           self.model.markForDeletionTapped()
         } label: {
-          Label("삭제 표시", snapSymbol: .trash)
+          Label(String(localized: "삭제 표시", bundle: .module), snapSymbol: .trash)
             .frame(maxWidth: .infinity)
         }
         .disabled(self.model.keepingID != nil)
@@ -177,15 +177,15 @@ public struct CaptureInboxView: View {
                 .clipShape(.rect(cornerRadius: 8))
             }
             .buttonStyle(.borderless)
-            .accessibilityHint("눌러서 표시 해제")
+            .accessibilityHint(Text("눌러서 표시 해제", bundle: .module))
           }
         }
       }
       .scrollIndicators(.hidden)
     } header: {
-      Text("삭제 표시한 사진 \(marked.count)장")
+      Text("삭제 표시한 사진 \(marked.count)장", bundle: .module)
     } footer: {
-      Text("눌러서 표시 해제")
+      Text("눌러서 표시 해제", bundle: .module)
     }
   }
 
@@ -194,7 +194,7 @@ public struct CaptureInboxView: View {
     if let date = asset.creationDate {
       Text(date, format: .dateTime.year().month().day().hour().minute())
     } else {
-      Text("날짜 없음")
+      Text("날짜 없음", bundle: .module)
     }
   }
 
@@ -204,7 +204,7 @@ public struct CaptureInboxView: View {
       ProgressView()
     } else {
       Button(
-        "\(self.model.markedIDs.count)장 삭제 · 약 \(CleanupText.bytes(self.model.markedBytes)) 확보",
+        CleanupText.deleteTitle(count: self.model.markedIDs.count, bytes: self.model.markedBytes),
         role: .destructive
       ) {
         Task { await self.model.deleteButtonTapped() }
@@ -246,23 +246,28 @@ private struct CaptureInboxPhoto: View {
           .resizable()
           .scaledToFit()
         if image.isLocalFallback {
-          Label("iCloud 원본 대신 기기에 있는 작은 버전입니다", snapSymbol: .icloud, size: 18, relativeTo: .footnote)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("iCloud 원본 대신 기기에 있는 작은 버전입니다"))
-            .font(.snap(.footnote))
-            .foregroundStyle(.secondary)
+          Label(
+            String(localized: "iCloud 원본 대신 기기에 있는 작은 버전입니다", bundle: .module),
+            snapSymbol: .icloud,
+            size: 18,
+            relativeTo: .footnote
+          )
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(Text("iCloud 원본 대신 기기에 있는 작은 버전입니다", bundle: .module))
+          .font(.snap(.footnote))
+          .foregroundStyle(.secondary)
         }
       }
     case .unavailable(.inCloudOnly):
       StatusMessageView(
-        "iCloud 에만 있는 사진입니다",
+        String(localized: "iCloud 에만 있는 사진입니다", bundle: .module),
         symbol: .icloudSlash,
-        description: "사진 앱에서 내려받으면 볼 수 있습니다."
+        description: String(localized: "사진 앱에서 내려받으면 볼 수 있습니다.", bundle: .module)
       )
     case .unavailable(.notFound):
-      StatusMessageView("보관함에 없는 사진입니다", symbol: .photoMissing)
+      StatusMessageView(String(localized: "보관함에 없는 사진입니다", bundle: .module), symbol: .photoMissing)
     case .unavailable(.failed):
-      StatusMessageView("사진을 불러오지 못했습니다", symbol: .warning)
+      StatusMessageView(String(localized: "사진을 불러오지 못했습니다", bundle: .module), symbol: .warning)
     }
   }
 }

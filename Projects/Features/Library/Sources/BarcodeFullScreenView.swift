@@ -20,7 +20,7 @@ struct BarcodeFullScreenView: View {
             .resizable()
             .scaledToFit()
             .padding(.horizontal, 24)
-            .accessibilityLabel(Text("바코드"))
+            .accessibilityLabel(Text("바코드", bundle: .module))
           // 사람이 옮겨 적는 코드라 0/O·1/l 구분과 고정폭을 위해 시스템 monospaced 글꼴로 둔다(`SnapFont` 예외).
           Text(payload)
             .font(.system(.title3, design: .monospaced))
@@ -30,10 +30,10 @@ struct BarcodeFullScreenView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
       } else {
         // 크게 보는 동안 바코드가 사라졌다(기프티콘에서 빠짐 등).
-        Text("바코드를 보일 수 없습니다")
+        Text("바코드를 보일 수 없습니다", bundle: .module)
           .frame(maxWidth: .infinity, maxHeight: .infinity)
       }
-      Button("닫기", action: self.onClose)
+      Button(String(localized: "닫기", bundle: .module), action: self.onClose)
         .buttonStyle(.snapSecondary)
         .padding()
     }

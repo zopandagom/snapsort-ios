@@ -100,7 +100,7 @@ public struct LibraryView: View {
       ) {
         self.homeGrid(isRevealed: self.hasRevealedCards)
       }
-      .navigationTitle("간직함")
+      .navigationTitle(String(localized: "간직함", bundle: .module))
       .snapScreenBackground()
       .safeAreaInset(edge: .top) {
         if self.model.isLimited {
@@ -109,7 +109,7 @@ public struct LibraryView: View {
       }
       .searchable(
         text: Binding(get: { self.searchModel.query }, set: { self.searchModel.queryChanged($0) }),
-        prompt: Text("글자·쇼핑몰·지역·장소 검색")
+        prompt: Text("글자·쇼핑몰·지역·장소 검색", bundle: .module)
       )
       // 자동 고침이 검색 낱말을 바꾸지 않게 하려는 것이다. 검색 필드에 적용되는지는 실기기에서 확인한다.
       .autocorrectionDisabled()
@@ -252,10 +252,10 @@ public struct LibraryView: View {
 
   private var limitedAccessBanner: some View {
     HStack(spacing: 12) {
-      Label("선택한 사진만 분류합니다", snapSymbol: .photoLimited)
+      Label(String(localized: "선택한 사진만 분류합니다", bundle: .module), snapSymbol: .photoLimited)
         .font(.snap(.subheadline))
       Spacer()
-      Button("사진 더 선택") {
+      Button(String(localized: "사진 더 선택", bundle: .module)) {
         Task { await self.model.selectMorePhotosTapped() }
       }
       .buttonStyle(.snapSecondary)
@@ -311,10 +311,10 @@ extension LibraryView {
   /// 권한을 정하지 않았고 지금 예약할 만료 알림이 있을 때만 보인다 (docs/ARCHITECTURE.md §4 만료 알림).
   var expiryReminderSection: some View {
     HStack {
-      Label("기프티콘 만료일이 다가오면 알려 드려요", snapSymbol: .bell)
+      Label(String(localized: "기프티콘 만료일이 다가오면 알려 드려요", bundle: .module), snapSymbol: .bell)
         .font(.snap(.subheadline))
       Spacer()
-      Button("만료 알림 받기") {
+      Button(String(localized: "만료 알림 받기", bundle: .module)) {
         Task { await self.model.notificationsTapped() }
       }
       .buttonStyle(.snapSecondary)
@@ -327,10 +327,10 @@ extension LibraryView {
   /// 알림을 거부했고 지금 예약할 알림이 있을 때만 보인다 (docs/ARCHITECTURE.md §4 만료 알림).
   var notificationSettingsSection: some View {
     HStack {
-      Label("만료 알림이 꺼져 있어요", snapSymbol: .bellSlash)
+      Label(String(localized: "만료 알림이 꺼져 있어요", bundle: .module), snapSymbol: .bellSlash)
         .font(.snap(.subheadline))
       Spacer()
-      Button("설정에서 알림 켜기") {
+      Button(String(localized: "설정에서 알림 켜기", bundle: .module)) {
         Task { await self.model.notificationSettingsTapped() }
       }
       .buttonStyle(.snapSecondary)

@@ -21,24 +21,27 @@ struct GifticonRow: View {
         .animation(SnapStamp.fadeAnimation, value: self.isStamped)
         .overlay {
           if self.isStamped {
-            SnapStamp(text: "사용")
+            SnapStamp(text: String(localized: "사용", bundle: .module))
           }
         }
       switch self.item.status {
       case .checking:
-        Text("확인 중")
+        Text("확인 중", bundle: .module)
           .foregroundStyle(.secondary)
         Spacer()
       case let .extracted(info):
         VStack(alignment: .leading, spacing: 4) {
           GifticonFieldText(
-            info.redemptionPlace.map { Text($0) } ?? Text("교환처 모름"),
+            info.redemptionPlace.map { Text($0) } ?? Text("교환처 모름", bundle: .module),
             isKnown: info.redemptionPlace != nil,
             isEstimated: self.item.estimatedFields.contains(.redemptionPlace)
           )
           .font(.snap(.body))
           GifticonFieldText(
-            info.expiryDate.map { GifticonExpiryText.date($0, calendar: self.calendar) } ?? Text("만료일 모름"),
+            info.expiryDate.map { GifticonExpiryText.date($0, calendar: self.calendar) } ?? Text(
+              "만료일 모름",
+              bundle: .module
+            ),
             isKnown: info.expiryDate != nil,
             isEstimated: self.item.estimatedFields.contains(.expiryDate)
           )
@@ -85,13 +88,13 @@ struct GifticonFieldText: View {
 /// 언어 모델이 채운 값(또는 출처를 아직 모르는 옛 값) 표시.
 struct EstimatedBadge: View {
   var body: some View {
-    Text("추정")
+    Text("추정", bundle: .module)
       .font(.snap(.caption2, weight: .bold))
       .padding(.horizontal, 6)
       .padding(.vertical, 2)
       .foregroundStyle(SnapColor.lilacText)
       .background(SnapColor.lilacSoft, in: .capsule)
-      .accessibilityLabel(Text("추정한 값"))
+      .accessibilityLabel(Text("추정한 값", bundle: .module))
   }
 }
 
@@ -115,7 +118,7 @@ struct GifticonDueBadge: View {
     switch self.due {
     case .remaining(days: 0): "D-day"
     case let .remaining(days): "D-\(days)"
-    case let .expired(daysAgo): "\(daysAgo)일 지남"
+    case let .expired(daysAgo): String(localized: "\(daysAgo)일 지남", bundle: .module)
     }
   }
 
@@ -147,10 +150,10 @@ enum GifticonExpiryText {
 extension GifticonExpirySection.Kind {
   var title: String {
     switch self {
-    case .remaining: "남은 기프티콘"
-    case .expired: "만료됨"
-    case .unknownExpiry: "만료일 모름"
-    case .checking: "확인 중"
+    case .remaining: String(localized: "남은 기프티콘", bundle: .module)
+    case .expired: String(localized: "만료됨", bundle: .module)
+    case .unknownExpiry: String(localized: "만료일 모름", bundle: .module)
+    case .checking: String(localized: "확인 중", bundle: .module)
     }
   }
 }

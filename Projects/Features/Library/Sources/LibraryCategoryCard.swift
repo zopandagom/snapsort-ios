@@ -54,7 +54,7 @@ struct LibraryCategoryCard: View {
     .matchedTransitionSource(id: self.category, in: self.zoomNamespace) { source in
       source.clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
-    .accessibilityLabel("\(self.category.title), \(self.category.countText(self.count))")
+    .accessibilityLabel(Text(verbatim: "\(self.category.title), \(self.category.countText(self.count))"))
     .onAppear { self.coverModel.cardAppeared(ids: self.ids) }
   }
 

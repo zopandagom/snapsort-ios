@@ -47,14 +47,14 @@ public struct TripDetailView: View {
     case .loading:
       SnapLoadingDots()
     case .failed:
-      StatusMessageView("여행을 불러오지 못했습니다", symbol: .warning) {
+      StatusMessageView(String(localized: "여행을 불러오지 못했습니다", bundle: .module), symbol: .warning) {
         self.model.retryButtonTapped()
       }
     case .notFound:
       StatusMessageView(
-        "여행을 찾을 수 없습니다",
+        String(localized: "여행을 찾을 수 없습니다", bundle: .module),
         glyph: ImageCategory.travel.glyph,
-        description: "사진이 바뀌어 여행을 다시 찾았습니다. 여행 목록에서 다시 열어 주세요."
+        description: String(localized: "사진이 바뀌어 여행을 다시 찾았습니다. 여행 목록에서 다시 열어 주세요.", bundle: .module)
       )
     case .loaded where self.categoryModel.category != .travel:
       // 지난 카테고리의 썸네일 칸이 이 화면 칸을 막지 않게, 썸네일 칸을 넘겨받은 뒤에 칸을 그린다(`CategoryView.content` 와 같은 이유).
@@ -75,7 +75,10 @@ public struct TripDetailView: View {
               .padding(.horizontal)
           }
           if detail.photos.isEmpty, detail.captureGroups.isEmpty {
-            StatusMessageView(empty: "보이는 사진이 없어요", description: "여행 사진이 보관함에서 지워졌어요.")
+            StatusMessageView(
+              empty: String(localized: "보이는 사진이 없어요", bundle: .module),
+              description: String(localized: "여행 사진이 보관함에서 지워졌어요.", bundle: .module)
+            )
           } else {
             self.photoSection(detail)
             ForEach(Array(detail.captureGroups.enumerated()), id: \.element.id) { offset, group in
@@ -109,7 +112,7 @@ public struct TripDetailView: View {
         HStack(spacing: 6) {
           ProgressView()
             .controlSize(.small)
-          Text("장소 확인 중")
+          Text("장소 확인 중", bundle: .module)
         }
         .font(.snap(.subheadline))
         .foregroundStyle(.secondary)
@@ -123,7 +126,7 @@ public struct TripDetailView: View {
         period
           .font(.snap(.title2, weight: .extraBold))
       }
-      Text("사진 \(detail.trip.assetIDs.count)장")
+      Text("사진 \(detail.trip.assetIDs.count)장", bundle: .module)
         .font(.snap(.subheadline))
         .foregroundStyle(.secondary)
     }
@@ -133,9 +136,9 @@ public struct TripDetailView: View {
   private func photoSection(_ detail: TripDetail) -> some View {
     if !detail.photos.isEmpty || detail.missingPhotoCount > 0 {
       VStack(alignment: .leading, spacing: 8) {
-        self.section("여행 사진", assets: detail.photos, position: 0)
+        self.section(String(localized: "여행 사진", bundle: .module), assets: detail.photos, position: 0)
         if detail.missingPhotoCount > 0 {
-          Text("보관함에서 지워진 사진 \(detail.missingPhotoCount)장은 보이지 않습니다.")
+          Text("보관함에서 지워진 사진 \(detail.missingPhotoCount)장은 보이지 않습니다.", bundle: .module)
             .font(.snap(.footnote))
             .foregroundStyle(.secondary)
             .padding(.horizontal)

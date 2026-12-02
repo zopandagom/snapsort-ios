@@ -34,7 +34,7 @@ struct CaptureActionsPanel: View {
     .background(SnapColor.card)
     .overlay(alignment: .top) {
       if self.isShowingCopied {
-        Label("복사했습니다", snapSymbol: .copied)
+        Label(String(localized: "복사했습니다", bundle: .module), snapSymbol: .copied)
           .font(.snap(.subheadline))
           .padding(.horizontal, 12)
           .padding(.vertical, 8)
@@ -68,7 +68,7 @@ struct CaptureActionsPanel: View {
       ),
       presenting: self.model.alert
     ) { _ in
-      Button("확인", role: .cancel) {}
+      Button(String(localized: "확인", bundle: .module), role: .cancel) {}
     } message: { alert in
       Text(alert.message)
     }
@@ -87,13 +87,16 @@ struct CaptureActionsPanel: View {
       HStack(alignment: .top) {
         VStack(alignment: .leading, spacing: 4) {
           GifticonFieldText(
-            info.redemptionPlace.map { Text($0) } ?? Text("교환처 모름"),
+            info.redemptionPlace.map { Text($0) } ?? Text("교환처 모름", bundle: .module),
             isKnown: info.redemptionPlace != nil,
             isEstimated: gifticon.estimatedFields.contains(.redemptionPlace)
           )
           .font(.snap(.headline, weight: .bold))
           GifticonFieldText(
-            info.expiryDate.map { GifticonExpiryText.date($0, calendar: self.model.calendar) } ?? Text("만료일 모름"),
+            info.expiryDate.map { GifticonExpiryText.date($0, calendar: self.model.calendar) } ?? Text(
+              "만료일 모름",
+              bundle: .module
+            ),
             isKnown: info.expiryDate != nil,
             isEstimated: gifticon.estimatedFields.contains(.expiryDate)
           )
@@ -105,14 +108,18 @@ struct CaptureActionsPanel: View {
         }
       }
     } else {
-      Text("만료일을 확인하는 중입니다")
+      Text("만료일을 확인하는 중입니다", bundle: .module)
         .font(.snap(.subheadline))
         .foregroundStyle(.secondary)
     }
     HStack {
       self.barcodeView
       Spacer()
-      Button(gifticon.isUsed ? "미사용으로 되돌리기" : "사용함으로 표시") {
+      Button(
+        gifticon.isUsed
+          ? String(localized: "미사용으로 되돌리기", bundle: .module)
+          : String(localized: "사용함으로 표시", bundle: .module)
+      ) {
         Task { await self.model.usedButtonTapped() }
       }
       .buttonStyle(.snapSecondary)
@@ -130,7 +137,7 @@ struct CaptureActionsPanel: View {
       HStack(spacing: 8) {
         ProgressView()
           .controlSize(.small)
-        Text("바코드 찾는 중")
+        Text("바코드 찾는 중", bundle: .module)
       }
       .font(.snap(.subheadline))
       .foregroundStyle(.secondary)
@@ -138,25 +145,25 @@ struct CaptureActionsPanel: View {
       Button {
         self.isShowingBarcode = true
       } label: {
-        Label("바코드 크게 보기", snapSymbol: .barcode)
+        Label(String(localized: "바코드 크게 보기", bundle: .module), snapSymbol: .barcode)
       }
       .buttonStyle(.snapPrimary)
     case let .notFound(isLocalFallback):
       VStack(alignment: .leading, spacing: 2) {
-        Text("바코드를 찾지 못했습니다")
+        Text("바코드를 찾지 못했습니다", bundle: .module)
         if isLocalFallback {
-          Text("작은 버전이라 찾지 못했을 수 있습니다")
+          Text("작은 버전이라 찾지 못했을 수 있습니다", bundle: .module)
             .font(.snap(.caption))
         }
       }
       .font(.snap(.subheadline))
       .foregroundStyle(.secondary)
     case .failed:
-      Label("바코드를 읽지 못했습니다", snapSymbol: .warning)
+      Label(String(localized: "바코드를 읽지 못했습니다", bundle: .module), snapSymbol: .warning)
         .font(.snap(.subheadline))
         .foregroundStyle(.secondary)
     case .imageUnavailable:
-      Text("사진을 볼 수 없어 바코드를 찾을 수 없습니다")
+      Text("사진을 볼 수 없어 바코드를 찾을 수 없습니다", bundle: .module)
         .font(.snap(.subheadline))
         .foregroundStyle(.secondary)
     }
@@ -167,17 +174,17 @@ struct CaptureActionsPanel: View {
   @ViewBuilder
   private func captureSection(_ info: CaptureInfo) -> some View {
     ForEach(info.addresses, id: \.self) { address in
-      self.actionRow(address.text, symbol: .map, buttonTitle: "지도에서 보기") {
+      self.actionRow(address.text, symbol: .map, buttonTitle: String(localized: "지도에서 보기", bundle: .module)) {
         Task { await self.model.addressTapped(address) }
       }
     }
     ForEach(info.trackingNumbers, id: \.self) { number in
-      self.actionRow(number.text, symbol: .parcel, buttonTitle: "복사") {
+      self.actionRow(number.text, symbol: .parcel, buttonTitle: String(localized: "복사", bundle: .module)) {
         Task { await self.model.numberCopyTapped(number) }
       }
     }
     ForEach(info.accountNumbers, id: \.self) { number in
-      self.actionRow(number.text, symbol: .banknote, buttonTitle: "복사") {
+      self.actionRow(number.text, symbol: .banknote, buttonTitle: String(localized: "복사", bundle: .module)) {
         Task { await self.model.numberCopyTapped(number) }
       }
     }
@@ -204,15 +211,15 @@ struct CaptureActionsPanel: View {
 extension CaptureActionAlert {
   var title: String {
     switch self {
-    case .usageUpdateFailed: "사용 여부를 저장하지 못했습니다"
-    case .mapsUnavailable: "지도 앱을 열지 못했습니다"
+    case .usageUpdateFailed: String(localized: "사용 여부를 저장하지 못했습니다", bundle: .module)
+    case .mapsUnavailable: String(localized: "지도 앱을 열지 못했습니다", bundle: .module)
     }
   }
 
   var message: String {
     switch self {
-    case .usageUpdateFailed: "잠시 뒤 다시 시도해 주세요."
-    case .mapsUnavailable: "지도 앱이 설치되어 있는지 확인해 주세요."
+    case .usageUpdateFailed: String(localized: "잠시 뒤 다시 시도해 주세요.", bundle: .module)
+    case .mapsUnavailable: String(localized: "지도 앱이 설치되어 있는지 확인해 주세요.", bundle: .module)
     }
   }
 }

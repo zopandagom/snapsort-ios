@@ -36,14 +36,14 @@ public struct CategoryView: View {
         if !groupings.isEmpty {
           ToolbarItem(placement: .topBarTrailing) {
             Menu {
-              Picker("묶기", selection: self.$grouping) {
-                Text("월별").tag(CaptureGrouping?.none)
+              Picker(String(localized: "묶기", bundle: .module), selection: self.$grouping) {
+                Text("월별", bundle: .module).tag(CaptureGrouping?.none)
                 ForEach(groupings, id: \.self) { grouping in
                   Text(grouping.menuTitle).tag(CaptureGrouping?.some(grouping))
                 }
               }
             } label: {
-              Label("묶기", toolbarIcon: .group)
+              Label(String(localized: "묶기", bundle: .module), toolbarIcon: .group)
                 // 루트 `snapTheme()` 의 본문 글자색을 물려받으면 유리 툴바 Menu 가 흰색으로 그린다.
                 .foregroundStyle(.tint)
             }
@@ -65,13 +65,16 @@ public struct CategoryView: View {
     case .loading:
       SnapLoadingDots()
     case let .loaded(sections) where sections.isEmpty:
-      StatusMessageView(empty: "아직 사진이 없어요", description: "이 카테고리로 나눠진 사진이 아직 없어요.")
+      StatusMessageView(
+        empty: String(localized: "아직 사진이 없어요", bundle: .module),
+        description: String(localized: "이 카테고리로 나눠진 사진이 아직 없어요.", bundle: .module)
+      )
     case let .loaded(sections):
       self.grid(self.gridSections(sections))
         // 묶기를 바꾸면 ScrollView 를 새로 만들어 맨 위부터 보인다.
         .id(self.grouping)
     case .failed:
-      StatusMessageView("사진을 불러오지 못했습니다", symbol: .warning) {
+      StatusMessageView(String(localized: "사진을 불러오지 못했습니다", bundle: .module), symbol: .warning) {
         self.model.retryButtonTapped()
       }
     }
@@ -84,7 +87,7 @@ public struct CategoryView: View {
         GridSection(
           id: AnyHashable(section.id),
           position: position,
-          title: Text(verbatim: "\(section.title(for: grouping)) · \(section.assets.count)장"),
+          title: Text("\(section.title(for: grouping)) · \(section.assets.count)장", bundle: .module),
           assets: section.assets,
           showsCheckingFooter: section.kind == .checking
         )
@@ -121,7 +124,7 @@ public struct CategoryView: View {
               self.header(section.title)
             } footer: {
               if section.showsCheckingFooter {
-                Text("글자를 읽으면 묶습니다. iCloud 에만 있는 사진은 기기에 내려받은 뒤 확인합니다.")
+                Text("글자를 읽으면 묶습니다. iCloud 에만 있는 사진은 기기에 내려받은 뒤 확인합니다.", bundle: .module)
                   .font(.snap(.footnote))
                   .foregroundStyle(.secondary)
                   .padding(.horizontal)
@@ -151,7 +154,7 @@ public struct CategoryView: View {
     if section.month != nil, let date = section.assets.first?.creationDate {
       Text(date, format: .dateTime.year().month(.wide))
     } else {
-      Text("날짜 없음")
+      Text("날짜 없음", bundle: .module)
     }
   }
 
@@ -200,10 +203,10 @@ private extension CaptureGrouping {
   /// 툴바 메뉴 항목 이름.
   var menuTitle: String {
     switch self {
-    case .mall: "쇼핑몰별"
-    case .brand: "브랜드별"
-    case .chatApp: "앱별"
-    case .region: "지역별"
+    case .mall: String(localized: "쇼핑몰별", bundle: .module)
+    case .brand: String(localized: "브랜드별", bundle: .module)
+    case .chatApp: String(localized: "앱별", bundle: .module)
+    case .region: String(localized: "지역별", bundle: .module)
     }
   }
 }
@@ -213,13 +216,13 @@ private extension CaptureGroupSection {
   func title(for grouping: CaptureGrouping) -> String {
     switch self.kind {
     case let .group(key): key.title
-    case .checking: "확인 중"
+    case .checking: String(localized: "확인 중", bundle: .module)
     case .unknown:
       switch grouping {
-      case .mall: "쇼핑몰 모름"
-      case .brand: "브랜드 모름"
-      case .chatApp: "앱 모름"
-      case .region: "지역 모름"
+      case .mall: String(localized: "쇼핑몰 모름", bundle: .module)
+      case .brand: String(localized: "브랜드 모름", bundle: .module)
+      case .chatApp: String(localized: "앱 모름", bundle: .module)
+      case .region: String(localized: "지역 모름", bundle: .module)
       }
     }
   }
@@ -261,7 +264,7 @@ struct CategoryThumbnailCell: View {
     if let date = self.asset.creationDate {
       Text(date, format: .dateTime.year().month().day())
     } else {
-      Text("날짜 없음")
+      Text("날짜 없음", bundle: .module)
     }
   }
 }

@@ -28,10 +28,10 @@ struct LibraryModelReminderTests {
 
     await waitUntil { notification.pendingRequests.count == 4 }
     #expect(notification.pendingRequests.map(\.id) == [
-      "expiry.v1.gregorian.20261022.1.1",
-      "expiry.v1.gregorian.20261028.1.0",
-      "expiry.v1.gregorian.20261102.0.1",
-      "expiry.v1.gregorian.20261108.1.0",
+      "expiry.v2.ko.gregorian.20261022.1.1",
+      "expiry.v2.ko.gregorian.20261028.1.0",
+      "expiry.v2.ko.gregorian.20261102.0.1",
+      "expiry.v2.ko.gregorian.20261108.1.0",
     ])
     #expect(notification.pendingRequests.map(\.body) == [
       "기프티콘 2개가 곧 만료돼요 (내일 1개, 7일 뒤 1개)",
@@ -51,7 +51,7 @@ struct LibraryModelReminderTests {
   func storeFailureKeepsReminders() async {
     let gates = CallGates(holding: [1])
     let indexing = IndexingClientFake(finishesAfterProgress: false)
-    let existing = ReminderFixture.request(id: "expiry.v1.gregorian.20261101.0.1")
+    let existing = ReminderFixture.request(id: "expiry.v2.ko.gregorian.20261101.0.1")
     let notification = NotificationClientFake(
       authorization: .authorized,
       pending: [existing],
@@ -76,7 +76,7 @@ struct LibraryModelReminderTests {
 
   @Test("추출 대기 기프티콘이 있으면 기존 대기 알림을 지우지도 더하지도 않는다")
   func pendingExtractionKeepsReminders() async {
-    let existing = ReminderFixture.request(id: "expiry.v1.gregorian.20261101.0.1")
+    let existing = ReminderFixture.request(id: "expiry.v2.ko.gregorian.20261101.0.1")
     let photoStore = PhotoStoreClientFake(images: [
       .extractedGifticon(id: "a", expiryDate: .date(2026, 10, 29)),
       // 기프티콘으로 분류해 글자를 읽었지만 지금 규칙으로 추출하지 않았다.
@@ -105,7 +105,7 @@ struct LibraryModelReminderTests {
 
   @Test("원하지 않는 만료 알림은 지우고, 앞부분이 다른 대기 알림은 그대로 둔다")
   func removesStaleRemindersOnly() async {
-    let stale = ReminderFixture.request(id: "expiry.v1.gregorian.20261101.0.1")
+    let stale = ReminderFixture.request(id: "expiry.v2.ko.gregorian.20261101.0.1")
     let other = ReminderFixture.request(id: "other.1")
     let photoStore = PhotoStoreClientFake(images: [.extractedGifticon(id: "a", expiryDate: .date(2026, 10, 29))])
     let notification = NotificationClientFake(authorization: .authorized, pending: [stale, other])
@@ -142,7 +142,7 @@ struct LibraryModelReminderTests {
 
   @Test("기기 달력 체계가 바뀌면 이전 달력의 알림을 지우고 지금 달력으로 다시 예약한다")
   func calendarChangeReschedules() async {
-    let japanese = ["expiry.v1.japanese.20261022.0.1", "expiry.v1.japanese.20261028.1.0"]
+    let japanese = ["expiry.v2.ko.japanese.20261022.0.1", "expiry.v2.ko.japanese.20261028.1.0"]
     let photoStore = PhotoStoreClientFake(images: [.extractedGifticon(id: "a", expiryDate: .date(2026, 10, 29))])
     let notification = NotificationClientFake(
       authorization: .authorized,
@@ -216,7 +216,7 @@ struct LibraryModelReminderTests {
 
   @Test("일부 알림을 예약하지 못하면 나머지는 예약하고, 다음 동기화에서 빠진 것을 다시 시도한다")
   func partialAddFailureRetriesNextSync() async {
-    let failingID = "expiry.v1.gregorian.20261028.1.0"
+    let failingID = "expiry.v2.ko.gregorian.20261028.1.0"
     let photoStore = PhotoStoreClientFake(images: [.extractedGifticon(id: "a", expiryDate: .date(2026, 10, 29))])
     let indexing = IndexingClientFake(finishesAfterProgress: false)
     let notification = NotificationClientFake(authorization: .authorized, failingAddIDs: [failingID])
@@ -224,7 +224,7 @@ struct LibraryModelReminderTests {
     let appear = Task { await model.onAppear() }
 
     await waitUntil { notification.addAttemptCount == 1 && indexing.activeRunCount == 1 }
-    #expect(notification.pendingRequests.map(\.id) == ["expiry.v1.gregorian.20261022.0.1"])
+    #expect(notification.pendingRequests.map(\.id) == ["expiry.v2.ko.gregorian.20261022.0.1"])
 
     indexing.sendProgress(IndexingProgress(totalCount: 1, indexedCount: 1, skippedCount: 0))
     await waitUntil { notification.addAttemptCount == 2 }

@@ -11,10 +11,10 @@ struct CleanupLimitedSection: View {
   var body: some View {
     Section {
       HStack {
-        Label("선택한 사진 안에서만 정리합니다", snapSymbol: .photoLimited)
+        Label(String(localized: "선택한 사진 안에서만 정리합니다", bundle: .module), snapSymbol: .photoLimited)
           .font(.snap(.subheadline))
         Spacer()
-        Button("사진 더 선택", action: self.selectMore)
+        Button(String(localized: "사진 더 선택", bundle: .module), action: self.selectMore)
           .buttonStyle(.snapSecondary)
           .font(.snap(.subheadline))
       }
@@ -31,12 +31,15 @@ struct CleanupNoticeSection: View {
     Section {
       VStack(alignment: .leading, spacing: 8) {
         if self.notice.deletedCount > 0 {
-          Text("\(self.notice.deletedCount)장을 지웠습니다. '최근 삭제된 항목'에 30일 동안 남고, 비우면 저장 공간이 확보됩니다.")
+          Text(
+            "\(self.notice.deletedCount)장을 지웠습니다. '최근 삭제된 항목'에 30일 동안 남고, 비우면 저장 공간이 확보됩니다.",
+            bundle: .module
+          )
         }
         if self.notice.skippedCount > 0 {
-          Text("\(self.notice.skippedCount)장은 이미 보관함에 없어 건너뛰었습니다.")
+          Text("\(self.notice.skippedCount)장은 이미 보관함에 없어 건너뛰었습니다.", bundle: .module)
         }
-        Button("닫기", action: self.dismiss)
+        Button(String(localized: "닫기", bundle: .module), action: self.dismiss)
           .buttonStyle(.borderless)
           .foregroundStyle(.tint)
       }
@@ -62,6 +65,36 @@ struct CleanupFootnote: View {
 }
 
 enum CleanupText {
+  /// 아래 삭제 버튼: 고른 수와 확보 용량 추정치.
+  static func deleteTitle(count: Int, bytes: Int64) -> String {
+    String(localized: "\(count)장 삭제 · 약 \(Self.bytes(bytes)) 확보", bundle: .module)
+  }
+
+  /// 섹션 머리말의 "모두 선택/모두 해제".
+  static func bulkSelectionTitle(isAllSelected: Bool) -> String {
+    if isAllSelected {
+      String(localized: "모두 해제", bundle: .module)
+    } else {
+      String(localized: "모두 선택", bundle: .module)
+    }
+  }
+
+  /// 아직 만료일을 찾지 못한 기프티콘이 있을 때의 목록 끝 안내.
+  static func checkingGifticonsNote(_ count: Int) -> String {
+    String(localized: "확인 중인 기프티콘 \(count)장은 만료일을 찾은 뒤 후보가 됩니다.", bundle: .module)
+  }
+
+  /// 아직 비교하지 않은 사진이 있을 때의 목록 끝 안내.
+  static func uncomparedPhotosNote(_ count: Int) -> String {
+    String(
+      localized: """
+      아직 비교하지 않은 사진 \(count)장은 비교를 마치면 비슷한 사진 묶음에 들 수 있습니다. \
+      기기에 작은 버전만 있는 iCloud 사진은 비교하지 못할 수 있습니다.
+      """,
+      bundle: .module
+    )
+  }
+
   /// 확보 용량 추정치 문구. 파일 크기를 읽지 않고 셈한 값이다. 0 도 "Zero KB" 같은 말 대신 숫자로 보인다.
   static func bytes(_ bytes: Int64) -> String {
     let formatter = ByteCountFormatter()
@@ -88,15 +121,20 @@ enum CleanupText {
     return style
   }
 
-  static let sizeEstimateNote = "확보 용량은 사진 크기로 셈한 추정치입니다. iCloud 사진 최적화를 쓰면 실제로 확보되는 공간이 다를 수 있습니다."
+  static var sizeEstimateNote: String {
+    String(
+      localized: "확보 용량은 사진 크기로 셈한 추정치입니다. iCloud 사진 최적화를 쓰면 실제로 확보되는 공간이 다를 수 있습니다.",
+      bundle: .module
+    )
+  }
 }
 
 extension CleanupSection.Kind {
   var title: String {
     switch self {
-    case .expiredGifticons: "만료된 기프티콘"
-    case .usedGifticons: "사용한 기프티콘"
-    case .similarPhotos: "비슷한 사진"
+    case .expiredGifticons: String(localized: "만료된 기프티콘", bundle: .module)
+    case .usedGifticons: String(localized: "사용한 기프티콘", bundle: .module)
+    case .similarPhotos: String(localized: "비슷한 사진", bundle: .module)
     }
   }
 }
@@ -105,14 +143,14 @@ extension View {
   /// 지우지 못했거나 보관하지 못했을 때 알림 창을 띄운다. 확인을 누르면 `dismiss` 를 부른다.
   func cleanupAlert(_ alert: CleanupAlert?, dismiss: @escaping () -> Void) -> some View {
     self.alert(
-      "정리 도우미",
+      String(localized: "정리 도우미", bundle: .module),
       isPresented: Binding(get: { alert != nil }, set: {
         if !$0 {
           dismiss()
         }
       })
     ) {
-      Button("확인") {}
+      Button(String(localized: "확인", bundle: .module)) {}
     } message: {
       Text(alert?.message ?? "")
     }
@@ -122,9 +160,9 @@ extension View {
 extension CleanupAlert {
   var message: String {
     switch self {
-    case .deleteNotAuthorized: "사진을 지울 권한이 없습니다. 설정에서 사진 접근을 확인해 주세요."
-    case .deleteFailed: "사진을 지우지 못했습니다. 다시 시도해 주세요."
-    case .keepFailed: "보관하지 못했습니다. 다시 시도해 주세요."
+    case .deleteNotAuthorized: String(localized: "사진을 지울 권한이 없습니다. 설정에서 사진 접근을 확인해 주세요.", bundle: .module)
+    case .deleteFailed: String(localized: "사진을 지우지 못했습니다. 다시 시도해 주세요.", bundle: .module)
+    case .keepFailed: String(localized: "보관하지 못했습니다. 다시 시도해 주세요.", bundle: .module)
     }
   }
 }

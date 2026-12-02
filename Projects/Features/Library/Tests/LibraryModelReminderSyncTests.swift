@@ -96,7 +96,7 @@ struct LibraryModelReminderSyncTests {
     let gates = CallGates(holding: [0])
     // 붙잡지 않고 대기 조회가 불렸는지만 기록한다.
     let pendingGates = CallGates(holding: [])
-    let stale = ReminderFixture.request(id: "expiry.v1.gregorian.20261101.0.1")
+    let stale = ReminderFixture.request(id: "expiry.v2.ko.gregorian.20261101.0.1")
     let notification = NotificationClientFake(
       authorization: .authorized,
       pending: [stale],
@@ -219,7 +219,7 @@ struct LibraryModelReminderSyncTests {
   func cancelDuringPendingReadChangesNothing() async {
     let pendingGates = CallGates(holding: [0], ignoresCancellation: true)
     defer { pendingGates.open(0) }
-    let stale = ReminderFixture.request(id: "expiry.v1.gregorian.20261101.0.1")
+    let stale = ReminderFixture.request(id: "expiry.v2.ko.gregorian.20261101.0.1")
     let notification = NotificationClientFake(
       authorization: .authorized,
       pending: [stale],

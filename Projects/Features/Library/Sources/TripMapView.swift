@@ -20,7 +20,11 @@ struct TripMapView: View {
 
   var body: some View {
     Map(position: self.$position, bounds: Self.bounds, interactionModes: [.pan, .zoom]) {
-      Marker("여행지", systemImage: ImageCategory.travel.systemImage, coordinate: Self.coordinate(self.center))
+      Marker(
+        String(localized: "여행지", bundle: .module),
+        systemImage: ImageCategory.travel.systemImage,
+        coordinate: Self.coordinate(self.center)
+      )
     }
     // 판정이 바뀌어 중심점이 달라지면 새 중심점의 처음 영역으로 옮긴다.
     .onChange(of: self.center) { _, center in
@@ -28,7 +32,7 @@ struct TripMapView: View {
     }
     .frame(height: 240)
     .clipShape(.rect(cornerRadius: 12))
-    .accessibilityLabel(Text("여행지 지도"))
+    .accessibilityLabel(Text("여행지 지도", bundle: .module))
     .overlay(alignment: .topTrailing) {
       if self.position.positionedByUser {
         self.recenterButton
@@ -53,7 +57,7 @@ struct TripMapView: View {
     }
     .buttonStyle(.plain)
     .padding(8)
-    .accessibilityLabel("여행지로 돌아가기")
+    .accessibilityLabel(Text("여행지로 돌아가기", bundle: .module))
   }
 
   private static func coordinate(_ center: Coordinate) -> CLLocationCoordinate2D {

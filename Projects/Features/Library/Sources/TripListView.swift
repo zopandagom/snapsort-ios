@@ -30,13 +30,16 @@ public struct TripListView: View {
     case .loading:
       SnapLoadingDots()
     case .failed:
-      StatusMessageView("여행을 불러오지 못했습니다", symbol: .warning) {
+      StatusMessageView(String(localized: "여행을 불러오지 못했습니다", bundle: .module), symbol: .warning) {
         self.model.retryButtonTapped()
       }
     case let .loaded(items) where items.isEmpty:
       StatusMessageView(
-        empty: "아직 여행이 없어요",
-        description: self.model.isLimited ? Self.limitedNotice : "자주 가는 지역 밖에서 찍은 사진을 여행으로 묶어 둘게요."
+        empty: String(localized: "아직 여행이 없어요", bundle: .module),
+        description: self.model.isLimited ? Self.limitedNotice : String(
+          localized: "자주 가는 지역 밖에서 찍은 사진을 여행으로 묶어 둘게요.",
+          bundle: .module
+        )
       )
     case .loaded where self.categoryModel.category != .travel:
       // 지난 카테고리의 썸네일 칸이 이 화면 칸을 막지 않게, 썸네일 칸을 넘겨받은 뒤에 줄을 그린다(`CategoryView.content` 와 같은 이유).
@@ -65,7 +68,9 @@ public struct TripListView: View {
   }
 
   /// 여행은 고른 사진만으로 판정한다 (docs/ARCHITECTURE.md §4 여행 판정).
-  private static let limitedNotice = "선택한 사진만으로 여행을 찾아 정확하지 않을 수 있습니다."
+  private static var limitedNotice: String {
+    String(localized: "선택한 사진만으로 여행을 찾아 정확하지 않을 수 있습니다.", bundle: .module)
+  }
 }
 
 /// 여행 폴더 한 줄. 이름이 없으면 기간을 제목으로 쓴다.
@@ -82,7 +87,7 @@ struct TripFolderRow: View {
         } else {
           ThumbnailTile(
             .glyph(ImageCategory.travel.glyph),
-            accessibilityLabel: Text("대표 사진 없음")
+            accessibilityLabel: Text("대표 사진 없음", bundle: .module)
           )
         }
       }
@@ -94,13 +99,16 @@ struct TripFolderRow: View {
         if let placeName = self.item.placeName {
           Text(placeName)
             .lineLimit(1)
-          Text("\(TripPeriodText.text(self.item.period, calendar: self.calendar)) · 사진 \(self.item.photoCount)장")
-            .font(.snap(.subheadline))
-            .foregroundStyle(.secondary)
+          Text(
+            "\(TripPeriodText.text(self.item.period, calendar: self.calendar)) · 사진 \(self.item.photoCount)장",
+            bundle: .module
+          )
+          .font(.snap(.subheadline))
+          .foregroundStyle(.secondary)
         } else {
           TripPeriodText.text(self.item.period, calendar: self.calendar)
             .lineLimit(1)
-          Text("사진 \(self.item.photoCount)장")
+          Text("사진 \(self.item.photoCount)장", bundle: .module)
             .font(.snap(.subheadline))
             .foregroundStyle(.secondary)
         }
@@ -119,6 +127,6 @@ enum TripPeriodText {
   static func text(_ period: TripPeriod, calendar: Calendar) -> Text {
     let first = GifticonExpiryText.date(period.firstDay, calendar: calendar)
     guard period.lastDay != period.firstDay else { return first }
-    return Text("\(first) ~ \(GifticonExpiryText.date(period.lastDay, calendar: calendar))")
+    return Text("\(first) ~ \(GifticonExpiryText.date(period.lastDay, calendar: calendar))", bundle: .module)
   }
 }
