@@ -1,9 +1,10 @@
 name: Pages
 
-# 공개 페이지(site/: 개인정보 처리방침 site/privacy/, 지원 페이지 site/support/)만 GitHub Pages 로 게시한다. 레포의 다른 파일(docs/ 등)은 게시하지 않는다.
+# 공개 페이지(site/: 개인정보 처리방침 site/privacy/·영어판 site/privacy/en/, 지원 페이지 site/support/·영어판 site/support/en/)만 GitHub Pages 로 게시한다. 레포의 다른 파일(docs/ 등)은 게시하지 않는다.
 # 레포 설정 Settings → Pages → Source 가 "GitHub Actions" 여야 한다. 꺼진 채 돌면 configure-pages 가 실패하고, 켜도 저절로 다시 돌지 않는다.
 # 그래서 이 워크플로를 처음 머지하기 전에 켠다. 이미 머지했으면 켠 뒤 Actions → Pages → Run workflow(workflow_dispatch)로 한 번 돌린다.
-# 앱 안 링크(DesignSystem `PrivacyPolicyLink.url`)와 스토어 메타데이터(fastlane/metadata/ko/privacy_url.txt·support_url.txt)가 이 경로를 가리키므로 경로를 바꾸면 함께 고친다.
+# 앱 안 링크(DesignSystem `PrivacyPolicyLink.url`, 주소는 DesignSystem Localizable.xcstrings 의 언어별 값)와 스토어 메타데이터
+# (fastlane/metadata/<언어>/privacy_url.txt·support_url.txt, ko 는 /privacy/·/support/, en-US 는 /privacy/en/·/support/en/)가 이 경로를 가리키므로 경로를 바꾸면 함께 고친다.
 on:
   push:
     branches: [main]
